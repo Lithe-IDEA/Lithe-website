@@ -1,0 +1,84 @@
+{
+  "groups": [
+    {
+      "title": { "zh": "开始使用", "en": "Get started" },
+      "pages": [
+        { "id": "install", "title": { "zh": "安装", "en": "Install" } },
+        { "id": "first-project", "title": { "zh": "打开第一个项目", "en": "Open your first project" } },
+        { "id": "from-idea", "title": { "zh": "从 IntelliJ IDEA 迁移", "en": "Coming from IntelliJ IDEA" } },
+        { "id": "from-vscode", "title": { "zh": "从 VS Code 迁移", "en": "Coming from VS Code" } },
+        { "id": "macos-gatekeeper", "title": { "zh": "macOS 提示“无法验证开发者”", "en": "macOS says it can’t verify the developer" } }
+      ]
+    },
+    {
+      "title": { "zh": "日常编辑", "en": "Everyday editing" },
+      "pages": [
+        { "id": "editor", "title": { "zh": "编辑器", "en": "Editor" } },
+        { "id": "large-files", "title": { "zh": "大文件", "en": "Large files" } },
+        { "id": "project-tree", "title": { "zh": "项目树", "en": "Project tree" } },
+        { "id": "search", "title": { "zh": "搜索与跳转", "en": "Search and navigation" } },
+        { "id": "terminal", "title": { "zh": "终端", "en": "Terminal" } },
+        { "id": "local-history", "title": { "zh": "本地历史", "en": "Local history" } },
+        { "id": "html-preview", "title": { "zh": "HTML 与 Markdown 预览", "en": "HTML and Markdown preview" } }
+      ]
+    },
+    {
+      "title": { "zh": "运行与调试", "en": "Run and debug" },
+      "pages": [
+        { "id": "run", "title": { "zh": "运行配置", "en": "Run configurations" } },
+        { "id": "build-test", "title": { "zh": "构建与测试", "en": "Build and test" } },
+        { "id": "debug", "title": { "zh": "调试", "en": "Debugging" } }
+      ]
+    },
+    {
+      "title": { "zh": "版本控制", "en": "Version control" },
+      "pages": [
+        { "id": "git-commit", "title": { "zh": "提交", "en": "Commit" } },
+        { "id": "git-diff", "title": { "zh": "查看差异", "en": "Diffs" } },
+        { "id": "git-history", "title": { "zh": "Git 历史", "en": "Git history" } },
+        { "id": "worktree", "title": { "zh": "工作树", "en": "Worktrees" } },
+        { "id": "patch", "title": { "zh": "补丁", "en": "Patches" } },
+        { "id": "github", "title": { "zh": "GitHub", "en": "GitHub" } }
+      ]
+    },
+    {
+      "title": { "zh": "AI", "en": "AI" },
+      "pages": [
+        { "id": "agent-start", "title": { "zh": "开始使用 Agent", "en": "Get started with agents" } },
+        { "id": "agent-plugins", "title": { "zh": "Agent 插件", "en": "Agent plugins" } },
+        { "id": "ai-window", "title": { "zh": "AI 管理窗口", "en": "AI management window" } },
+        { "id": "inline-edit", "title": { "zh": "行内编辑", "en": "Inline edits" } },
+        { "id": "ai-commit", "title": { "zh": "AI 生成提交信息", "en": "AI commit messages" } }
+      ]
+    },
+    {
+      "title": { "zh": "插件", "en": "Plugins" },
+      "pages": [
+        { "id": "plugins-manage", "title": { "zh": "安装和管理插件", "en": "Install and manage plugins" } },
+        { "id": "plugins-trust", "title": { "zh": "插件的安全与信任", "en": "Plugin safety and trust" } },
+        { "id": "plugins-dev", "title": { "zh": "开发插件", "en": "Build a plugin" } },
+        { "id": "plugins-publish", "title": { "zh": "发布到插件市场", "en": "Publish to the Marketplace" } }
+      ]
+    },
+    {
+      "title": { "zh": "参考", "en": "Reference" },
+      "pages": [
+        { "id": "keymap", "title": { "zh": "快捷键", "en": "Keyboard shortcuts" } },
+        { "id": "settings", "title": { "zh": "设置", "en": "Settings" } },
+        { "id": "cli", "title": { "zh": "命令行", "en": "Command line" } },
+        { "id": "performance", "title": { "zh": "性能", "en": "Performance" } },
+        { "id": "matrix", "title": { "zh": "功能矩阵", "en": "Feature matrix" } },
+        { "href": "releases/", "title": { "zh": "发布说明", "en": "Release notes" } }
+      ]
+    },
+    {
+      "title": { "zh": "帮助", "en": "Help" },
+      "pages": [
+        { "id": "faq", "title": { "zh": "常见问题", "en": "FAQ" } },
+        { "id": "logs", "title": { "zh": "日志与诊断", "en": "Logs and diagnostics" } },
+        { "id": "report", "title": { "zh": "反馈问题", "en": "Report a problem" } },
+        { "id": "contribute", "title": { "zh": "参与贡献", "en": "Contribute" } }
+      ]
+    }
+  ]
+}
