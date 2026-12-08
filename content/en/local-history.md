@@ -10,7 +10,7 @@ Snapshots are stored in the user application data folder. They are not written i
 ## View a file’s history
 
 1. Right-click the file in the project tree and choose **Show Local History**.
-2. The window title shows **Local History: {file}**, with snapshots listed by time on the left.
+2. The window title shows **Local History: _file_**, with snapshots listed by time on the left.
 3. Select a snapshot to compare it side by side with the current content on the right.
 
 When there are no snapshots, the window shows **No local history for this file yet.**

@@ -11,7 +11,7 @@ The GitHub tool window brings this repository’s pull requests into the IDE: fi
 2. Under **GitHub Account**, click **Sign In to GitHub**.
 3. Lithe shows **Enter this code on GitHub:** and a user code. Click **Copy Code**, then **Open in Browser**.
 4. Enter the code on the GitHub page and authorize Lithe.
-5. Return to Lithe and wait for **Connected as {login}**.
+5. Return to Lithe and wait for **Connected as _username_**.
 
 If the code expires, Lithe says: “The code expired before it was entered on GitHub. Try again.” If authorization is denied, it says: “The authorization was denied on GitHub.”
 
@@ -54,7 +54,7 @@ Only an open, non-draft pull request that GitHub reports as mergeable can be mer
 ## Check out a pull request
 
 1. Click **Review Checkout** in the pull request details.
-2. Check the branch name under **Local branch: {branch}**.
+2. Check the branch name under **Local branch: _branch_**.
 3. Click **Check Out Branch**.
 
 If a local branch with that name already exists, Lithe refuses the checkout and asks you to rename or remove it, then review again. A successful checkout is confirmed with the branch name.
