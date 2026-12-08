@@ -1,0 +1,6 @@
+# 构建产物和本地数据源，都可以重新生成
+dist/
+.sources/
+.cache/
+node_modules/
+.DS_Store
