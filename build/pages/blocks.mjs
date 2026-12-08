@@ -2,7 +2,7 @@
 // 网页里换成 HTML，.md 副本和 llms-full.txt 里换成 Markdown。这样文档正文由人写，数字只有一个来源。
 
 import { esc } from '../markdown.mjs';
-import { tr, fmt, formatBytes, formatNumber, areaName, matrixStatusLabel, MATRIX_STATUS_COLORS, MATRIX_IMPL_ORDER, ui } from '../strings.mjs';
+import { tr, fmt, formatBytes, formatNumber, areaName, matrixStatusLabel, matrixPresentStatuses, MATRIX_STATUS_COLORS, MATRIX_IMPL_ORDER, ui } from '../strings.mjs';
 import { benchTable } from './home.mjs';
 import { matrixBars, releaseRows, copyButton } from './common.mjs';
 import { API_BLOCKS } from './api.mjs';
@@ -147,7 +147,7 @@ const MATRIX_STATUS_DESC_EN = {
   implemented: 'The code and the way into it in the product both exist.',
   partial: 'It exists, but its scope, entry points, platform support or experience don’t fully match yet.',
   missing: 'There isn’t enough of an implementation or a way into it yet.',
-  'platform-specific': 'Deliberately belongs to one platform; matching it on the other isn’t a goal.',
+  'platform-specific': 'Deliberately belongs to some platforms only; matching it on the others isn’t a goal.',
   unassessed: 'Not checked item by item yet, so it can’t be called implemented or missing.',
 };
 
@@ -166,10 +166,9 @@ function matrixStatuses(ctx) {
 function matrixSummaryMd(ctx) {
   const { lang, data } = ctx;
   const m = data.matrix;
-  const keys = MATRIX_IMPL_ORDER.filter((k) => (m.counts.macos.implementation[k] || 0) + (m.counts.windows.implementation[k] || 0));
   return mdTable(
-    [tr(lang, { zh: '状态', en: 'Status' }), 'macOS', 'Windows'],
-    keys.map((k) => [matrixStatusLabel(lang, m.definitions, 'implementation', k), m.counts.macos.implementation[k] || 0, m.counts.windows.implementation[k] || 0]),
+    [tr(lang, { zh: '状态', en: 'Status' }), ...m.platforms.map((p) => p.label)],
+    matrixPresentStatuses(m).map((k) => [matrixStatusLabel(lang, m.definitions, 'implementation', k), ...m.platforms.map((p) => m.counts[p.key].implementation[k] || 0)]),
   );
 }
 
@@ -177,11 +176,11 @@ function matrixTable(ctx) {
   const { lang, data } = ctx;
   const m = data.matrix;
   const L = (zh, en) => tr(lang, { zh, en });
-  const statuses = MATRIX_IMPL_ORDER.filter((k) => (m.counts.macos.implementation[k] || 0) + (m.counts.windows.implementation[k] || 0));
+  const statuses = matrixPresentStatuses(m);
   const filters = `<div class="filters matrix-filters">
   <label class="search"><span class="dim" aria-hidden="true">⌕</span><input id="matrixQuery" type="search" placeholder="${esc(L('筛选能力…', 'Filter capabilities…'))}" aria-label="${esc(L('筛选能力', 'Filter capabilities'))}"></label>
   <select id="matrixStatus" aria-label="${esc(L('按状态筛选', 'Filter by status'))}"><option value="">${L('全部状态', 'All statuses')}</option>${statuses.map((s) => `<option value="${s}">${esc(matrixStatusLabel(lang, m.definitions, 'implementation', s))}</option>`).join('')}</select>
-  <select id="matrixPlatform" aria-label="${esc(L('平台', 'Platform'))}"><option value="">${L('任一平台', 'Either platform')}</option><option value="macos">macOS</option><option value="windows">Windows</option></select>
+  <select id="matrixPlatform" aria-label="${esc(L('平台', 'Platform'))}"><option value="">${L('任一平台', 'Any platform')}</option>${m.platforms.map((p) => `<option value="${p.key}">${esc(p.label)}</option>`).join('')}</select>
   <span class="dim small" id="matrixCount" data-fmt="${esc(L('{n} 项', '{n} items'))}">${fmt(L('{n} 项', '{n} items'), { n: m.total })}</span>
 </div>`;
   const groups = m.areas
@@ -189,17 +188,17 @@ function matrixTable(ctx) {
       const rows = m.features.filter((f) => f.area === a.name);
       if (!rows.length) return '';
       return `<tbody data-area>
-<tr class="area-row"><th colspan="4" scope="colgroup">${esc(areaName(lang, a.name))} <span class="dim">${rows.length}</span></th></tr>
+<tr class="area-row"><th colspan="${2 + m.platforms.length}" scope="colgroup">${esc(areaName(lang, a.name))} <span class="dim">${rows.length}</span></th></tr>
 ${rows
   .map(
-    (f) => `<tr data-q="${esc(`${f.area} ${areaName(lang, f.area)} ${f.group || ''} ${f.title}`.toLowerCase())}" data-mac="${f.macos.impl}" data-win="${f.windows.impl}"><td class="dim">${esc(f.group || '')}</td><td>${esc(f.title)}</td><td>${statusCell(ctx, f.macos.impl)}</td><td>${statusCell(ctx, f.windows.impl)}</td></tr>`,
+    (f) => `<tr data-q="${esc(`${f.area} ${areaName(lang, f.area)} ${f.group || ''} ${f.title}`.toLowerCase())}" data-states="${m.platforms.map((p) => `${p.key}:${f.status[p.key].impl}`).join(' ')}"><td class="dim">${esc(f.group || '')}</td><td>${esc(f.title)}</td>${m.platforms.map((p) => `<td>${statusCell(ctx, f.status[p.key].impl)}</td>`).join('')}</tr>`,
   )
   .join('\n')}
 </tbody>`;
     })
     .join('\n');
   const note = lang === 'en' ? `<p class="small dim">${esc(ui(lang, 'enOnlyNote'))}</p>` : '';
-  return `${note}${filters}<div class="table-wrap matrix-table"><table><thead><tr><th>${L('分组', 'Group')}</th><th>${L('能力', 'Capability')}</th><th>macOS</th><th>Windows</th></tr></thead>${groups}</table></div>`;
+  return `${note}${filters}<div class="table-wrap matrix-table"><table><thead><tr><th>${L('分组', 'Group')}</th><th>${L('能力', 'Capability')}</th>${m.platforms.map((p) => `<th>${esc(p.label)}</th>`).join('')}</tr></thead>${groups}</table></div>`;
 }
 
 function matrixMd(ctx) {
@@ -213,8 +212,8 @@ function matrixMd(ctx) {
     out.push(`### ${areaName(lang, a.name)}`, '');
     out.push(
       mdTable(
-        [tr(lang, { zh: '分组', en: 'Group' }), tr(lang, { zh: '能力', en: 'Capability' }), 'macOS', 'Windows'],
-        rows.map((f) => [f.group || '', f.title, matrixStatusLabel(lang, m.definitions, 'implementation', f.macos.impl), matrixStatusLabel(lang, m.definitions, 'implementation', f.windows.impl)]),
+        [tr(lang, { zh: '分组', en: 'Group' }), tr(lang, { zh: '能力', en: 'Capability' }), ...m.platforms.map((p) => p.label)],
+        rows.map((f) => [f.group || '', f.title, ...m.platforms.map((p) => matrixStatusLabel(lang, m.definitions, 'implementation', f.status[p.key].impl))]),
       ),
       '',
     );

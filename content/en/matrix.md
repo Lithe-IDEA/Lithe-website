@@ -1,9 +1,9 @@
 ---
 title: Feature matrix
-description: How far each Lithe capability has come on macOS and Windows.
+description: How far each Lithe capability has come on each platform.
 ---
 
-The feature matrix tracks every capability of Lithe on macOS and Windows. It comes from `shared/platform-feature-matrix` in the main repository and is refreshed each time this site is built. Wondering whether Lithe can replace your current IDE? Search here for the features you can’t live without.
+The feature matrix tracks how far every Lithe capability has come on each platform. It comes from `shared/platform-feature-matrix` in the main repository and is refreshed each time this site is built. Wondering whether Lithe can replace your current IDE? Search here for the features you can’t live without.
 
 @@LITHE_BLOCK_matrix-summary@@
 

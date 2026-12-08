@@ -467,6 +467,9 @@ a.api-st-link:hover .api-st{border-color:var(--muted);color:var(--text)}
 .matrix-filters select{background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
 .matrix-table .area-row th{background:var(--panel);color:var(--text);font-size:14px;padding-top:12px}
 .matrix-table td:first-child{white-space:nowrap}
+.matrix-table td:nth-child(n+3),.matrix-table thead th:nth-child(n+3){width:1%;white-space:nowrap;padding-left:8px;padding-right:8px}
+.matrix-table td .st i{display:none}
+.matrix-table td:nth-child(2){min-width:180px}
 
 /* ---------- plugins ---------- */
 .rec-body{display:flex;flex-direction:column;gap:2px;min-width:0}

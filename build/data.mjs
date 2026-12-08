@@ -10,6 +10,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { renderMarkdown, stripMd } from './markdown.mjs';
+import { MATRIX_PLATFORMS } from './strings.mjs';
 
 export class BuildError extends Error {}
 
@@ -423,8 +424,11 @@ export function loadMatrix(litheDir) {
     .filter((f) => f.endsWith('.json'))
     .map((f) => readJSON(path.join(dir, 'features', f)));
   must(features.length, '功能矩阵没有能力项');
+  // 显示矩阵数据里实际出现的平台：主仓库加了新平台，官网下次构建就跟着显示。
+  const platforms = MATRIX_PLATFORMS.filter((p) => features.some((f) => f[p.key]));
+  must(platforms.length, '功能矩阵没有任何平台的状态');
   const counts = {};
-  for (const p of ['macos', 'windows']) {
+  for (const { key: p } of platforms) {
     counts[p] = { implementation: {}, verification: {} };
     for (const f of features) {
       const s = f[p] || {};
@@ -449,11 +453,13 @@ export function loadMatrix(litheDir) {
       group: f.group,
       capability: f.capability,
       title: String(f.capability || f.id).split(/[：:]/)[0],
-      macos: { impl: f.macos?.implementationStatus || 'unassessed', verify: f.macos?.verificationStatus || 'pending' },
-      windows: { impl: f.windows?.implementationStatus || 'unassessed', verify: f.windows?.verificationStatus || 'pending' },
+      status: Object.fromEntries(
+        platforms.map(({ key }) => [key, { impl: f[key]?.implementationStatus || 'unassessed', verify: f[key]?.verificationStatus || 'pending' }]),
+      ),
       notes: f.notes || '',
     })),
     total: features.length,
+    platforms,
     counts,
     areas,
   };

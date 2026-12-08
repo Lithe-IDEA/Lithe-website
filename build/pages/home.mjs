@@ -1,7 +1,7 @@
 // 首页。所有数字都来自构建时读到的数据（README 基准、发布说明、功能矩阵、Store 索引、GitHub），不手写。
 
 import { esc } from '../markdown.mjs';
-import { tr, fmt, formatNumber, shortDate } from '../strings.mjs';
+import { tr, fmt, formatNumber, shortDate, platformList } from '../strings.mjs';
 import { screenshot, jsonForScript } from '../layout.mjs';
 import { pluginCard, releaseRows, matrixBars, copyButton, pluginPath, dateText } from './common.mjs';
 
@@ -256,7 +256,7 @@ export function renderHome(ctx) {
       <div class="axis" style="grid-template-columns:1fr;margin:0"><div class="ticks">${tickDates.map((d) => `<span>${d}</span>`).join('')}</div></div>
       <div class="card" style="margin-top:26px">
         <div class="card-head"><h3>${L('功能完成度全部公开', 'Feature completeness, in the open')}</h3><a class="link-arrow" href="${ctx.url('docs/matrix/')}">${L('功能矩阵 →', 'Feature matrix →')}</a></div>
-        <p class="muted" style="margin:4px 0 8px;font-size:14px">${fmt(L('{n} 项能力，每项都写着 macOS、Windows 各自做到哪一步。', '{n} capabilities, each showing how far macOS and Windows have come.'), { n: data.matrix.total })}</p>
+        <p class="muted" style="margin:4px 0 8px;font-size:14px">${fmt(L('{n} 项能力，每项都写着 {platforms} 各自做到哪一步。', '{n} capabilities, each showing how far {platforms} have come.'), { n: data.matrix.total, platforms: platformList(lang, data.matrix.platforms) })}</p>
         ${matrixBars(ctx)}
       </div>
     </div>

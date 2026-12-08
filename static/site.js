@@ -225,7 +225,7 @@
       { k: 'act', t: S.actDownload, u: site.links.download, w: 'download install brew 下载 安装' },
       { k: 'act', t: S.actRace, u: site.links.race, w: 'race startup performance benchmark 启动 性能 竞速' },
       { k: 'act', t: S.actScan, u: site.links.scan, w: 'recommend scan project plugin 推荐 扫描 项目 插件' },
-      { k: 'act', t: S.actMatrix, u: site.links.matrix, w: 'matrix feature platform windows macos 功能 矩阵 平台' },
+      { k: 'act', t: S.actMatrix, u: site.links.matrix, w: 'matrix feature platform windows macos linux 功能 矩阵 平台' },
       { k: 'act', t: S.actFeedback, u: site.links.feedback, w: 'issue bug feedback github 反馈 问题', ext: true },
     ];
     let index = null;
@@ -770,7 +770,9 @@
       for (const body of bodies) {
         let any = false;
         for (const row of $$('tr[data-q]', body)) {
-          const statusOK = !st || (p === 'macos' ? row.dataset.mac === st : p === 'windows' ? row.dataset.win === st : row.dataset.mac === st || row.dataset.win === st);
+          // data-states 形如“macos:implemented windows:partial linux:partial”，平台由矩阵数据决定。
+          const tokens = (row.dataset.states || '').split(' ');
+          const statusOK = !st || (p ? tokens.includes(`${p}:${st}`) : tokens.some((t) => t.endsWith(`:${st}`)));
           const ok = statusOK && words.every((w) => row.dataset.q.includes(w));
           row.hidden = !ok;
           if (ok) {

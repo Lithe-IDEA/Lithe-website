@@ -1,7 +1,7 @@
 // 多个页面共用的小部件：插件卡片、平台标记、发布列表、功能矩阵完成度条。
 
 import { esc } from '../markdown.mjs';
-import { CATEGORIES, PLATFORMS, OS_FAMILIES, MATRIX_IMPL_ORDER, MATRIX_STATUS_COLORS, tr, shortDate, matrixStatusLabel, ui } from '../strings.mjs';
+import { CATEGORIES, PLATFORMS, OS_FAMILIES, MATRIX_STATUS_COLORS, tr, shortDate, matrixStatusLabel, matrixPresentStatuses, ui } from '../strings.mjs';
 
 export const pluginPath = (p) => `plugins/${p.id}/`;
 
@@ -42,7 +42,7 @@ export function matrixBars(ctx) {
   const { lang, data } = ctx;
   const m = data.matrix;
   const defs = m.definitions.implementation;
-  const present = MATRIX_IMPL_ORDER.filter((k) => (m.counts.macos.implementation[k] || 0) + (m.counts.windows.implementation[k] || 0) > 0);
+  const present = matrixPresentStatuses(m);
   const row = (key, label) => {
     const counts = m.counts[key].implementation;
     return `<div class="mrow"><span class="muted">${label}</span><div class="matrix-bar">${present
@@ -56,10 +56,11 @@ export function matrixBars(ctx) {
   const legend = present
     .map(
       (k) =>
-        `<span><i style="background:${MATRIX_STATUS_COLORS[k]}"></i>${esc(defs[k]?.icon || '')} ${esc(matrixStatusLabel(lang, m.definitions, 'implementation', k))} <b>${m.counts.macos.implementation[k] || 0}</b> / <b>${m.counts.windows.implementation[k] || 0}</b></span>`,
+        `<span><i style="background:${MATRIX_STATUS_COLORS[k]}"></i>${esc(defs[k]?.icon || '')} ${esc(matrixStatusLabel(lang, m.definitions, 'implementation', k))} ${m.platforms.map((p) => `<b>${m.counts[p.key].implementation[k] || 0}</b>`).join(' / ')}</span>`,
     )
     .join('');
-  return `${row('macos', 'macOS')}${row('windows', 'Windows')}<div class="mlegend muted">${legend}<span class="dim">${lang === 'zh' ? '（macOS / Windows）' : '(macOS / Windows)'}</span></div>`;
+  const order = m.platforms.map((p) => p.label).join(' / ');
+  return `${m.platforms.map((p) => row(p.key, p.label)).join('')}<div class="mlegend muted">${legend}<span class="dim">${lang === 'zh' ? `（${order}）` : `(${order})`}</span></div>`;
 }
 
 export function copyButton(ctx, text) {

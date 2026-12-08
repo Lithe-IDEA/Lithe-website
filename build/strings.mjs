@@ -142,6 +142,20 @@ export const MATRIX_STATUS_COLORS = {
   unassessed: '#3a4558',
 };
 export const MATRIX_IMPL_ORDER = ['implemented', 'partial', 'missing', 'platform-specific', 'unassessed'];
+// 功能矩阵可能出现的平台，按显示顺序。实际显示哪些由矩阵数据里出现的平台决定（loadMatrix）。
+export const MATRIX_PLATFORMS = [
+  { key: 'macos', label: 'macOS' },
+  { key: 'windows', label: 'Windows' },
+  { key: 'linux', label: 'Linux' },
+];
+/** 矩阵里出现过的状态，按 MATRIX_IMPL_ORDER 排序。 */
+export const matrixPresentStatuses = (m) => MATRIX_IMPL_ORDER.filter((k) => m.platforms.some((p) => m.counts[p.key].implementation[k]));
+/** 平台名连成一句：中文用顿号，英文用逗号和 and。 */
+export function platformList(lang, platforms) {
+  const names = platforms.map((p) => p.label);
+  if (lang === 'zh' || names.length < 2) return names.join('、');
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
 
 // 功能矩阵的领域名是中文；英文页按这张表翻译，表里没有的保留中文。
 const AREA_EN = {
