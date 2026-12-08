@@ -1,0 +1,78 @@
+name: Pages
+
+# Builds lithe.top and publishes it to GitHub Pages.
+# The build reads the latest stable Lithe release tag and Lithe Store main
+# (scripts/export-local-sources.sh, the same script used for local previews), plus the
+# GitHub API for release dates, plugin READMEs, stars and contributors.
+# It runs on every push to main, on demand, and every six hours so new releases and
+# plugins go live without a commit here.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Minute 41: GitHub delays and drops scheduled runs at the top of the hour.
+    - cron: '41 */6 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# A run that starts while another is publishing waits for it instead of cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Export Lithe and Store sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The Lithe repository is large, so only the paths the site reads are checked out.
+        run: |
+          set -euo pipefail
+          tag="$(gh api repos/1lck/Lithe-IDEA/releases/latest --jq .tag_name)"
+          lithe="$RUNNER_TEMP/lithe"
+          git clone -q --depth 1 --branch "$tag" --filter=blob:none --sparse https://github.com/1lck/Lithe-IDEA.git "$lithe"
+          scripts/export-local-sources.sh --paths | sed "s|^|/|" | xargs git -C "$lithe" sparse-checkout set --no-cone
+          git clone -q --depth 1 https://github.com/Lithe-IDEA/Lithe-store.git "$RUNNER_TEMP/store"
+          scripts/export-local-sources.sh "$lithe" "$RUNNER_TEMP/store" "$tag"
+
+      - name: Build site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node build/build.mjs
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    # Only main publishes; a manual run from another branch just checks that the site builds.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
