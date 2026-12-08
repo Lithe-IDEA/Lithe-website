@@ -787,6 +787,36 @@
     plat?.addEventListener('change', apply);
   }
 
+  /* ---------- 插件 API 筛选 ---------- */
+  const aq = $('#apiQuery');
+  if (aq) {
+    const status = $('#apiStatus');
+    const count = $('#apiCount');
+    const empty = $('#apiEmpty');
+    const groups = $$('.api-group');
+    const apply = () => {
+      const words = aq.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const st = status?.value || '';
+      let n = 0;
+      for (const group of groups) {
+        let any = false;
+        for (const card of $$('.api-card', group)) {
+          const ok = (!st || card.dataset.status === st) && words.every((w) => card.dataset.q.includes(w));
+          card.hidden = !ok;
+          if (ok) {
+            any = true;
+            n++;
+          }
+        }
+        group.hidden = !any;
+      }
+      if (count?.dataset.fmt) count.textContent = fmt(count.dataset.fmt, { n });
+      if (empty) empty.hidden = n > 0;
+    };
+    aq.addEventListener('input', apply);
+    status?.addEventListener('change', apply);
+  }
+
   /* ---------- 文档侧栏筛选 ---------- */
   const docFilter = $('#docFilter');
   if (docFilter) {

@@ -648,9 +648,215 @@ export async function loadCommunity(gh, repoFullName) {
   return { stars: repo.stargazers_count, contributors };
 }
 
+/* ------------------------------------------------------------------ 插件 API */
+
+// 状态名按 Core 的插件 API 总表；英文半边和中文半边必须对得上，不然构建失败。
+// alias 是总表里实际出现过的同义写法（英文半边有一行把“已公开”写成 Published）。
+export const API_STATUSES = [
+  { key: 'public', zh: '已公开', en: 'Public', alias: { en: ['Published'] } },
+  { key: 'existing', zh: '既有能力', en: 'Existing' },
+  { key: 'partial', zh: '部分完成', en: 'Partial' },
+  { key: 'progress', zh: '进行中', en: 'In progress' },
+  { key: 'planned', zh: '未做', en: 'Not started' },
+];
+
+// API 实施计划第 3 节的分组标题只有中文。计划文档改了标题时构建失败，提醒在这里补英文。
+const API_GROUP_EN = {
+  '激活、命令与事件': 'Activation, commands, and events',
+  '工作区、文件、搜索与文档': 'Workspace, files, search, and documents',
+  '原生 UI、网页与浏览器': 'Native UI, web pages, and browser',
+  '配置、状态、工具与语言能力': 'Settings, state, tools, and language features',
+  '领域工作流与可选扩展': 'Domain workflows and optional extensions',
+  '通用配套能力': 'Common supporting services',
+};
+
+const API_TOTAL = 45;
+
+// 总表两种语言各自的标题和表头。表头对不上就说明总表改了结构，构建失败比悄悄漏数据好。
+const CATALOG = {
+  zh: {
+    half: /^## 中文\s*$/,
+    statuses: ['状态', '含义'],
+    usable: [/^### 现在能用的 API\s*$/, ['ID', '名称', '状态', '现在能用', '尚未提供', '功能页']],
+    planned: [/^### 计划中的 API\s*$/, ['ID', '名称', '状态', '计划提供']],
+    methods: [/^### 已公开的宿主方法\s*$/, ['API', '方法', '用途', '权限', '协议']],
+    notifications: [/^### 已公开的宿主方法\s*$/, ['API', '通知', '用途', '授予条件']],
+    limits: [/^### 限制\s*$/, ['项目', '上限']],
+  },
+  en: {
+    half: /^## English\s*$/,
+    statuses: ['Status', 'Meaning'],
+    usable: [/^### APIs usable now\s*$/, ['ID', 'Name', 'Status', 'Usable now', 'Not yet', 'Domain page']],
+    planned: [/^### Planned APIs\s*$/, ['ID', 'Name', 'Status', 'Planned']],
+    methods: [/^### Public host methods\s*$/, ['API', 'Method', 'Purpose', 'Permission', 'Protocol']],
+    notifications: [/^### Public host methods\s*$/, ['API', 'Notification', 'Purpose', 'Granted by']],
+    limits: [/^### Limits\s*$/, ['Item', 'Limit']],
+  },
+};
+
+/** 一段 Markdown 里所有的表格，单元格保留原样的 Markdown。 */
+function rawTables(lines) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].trim().startsWith('|')) continue;
+    const rows = [];
+    for (; i < lines.length && lines[i].trim().startsWith('|'); i++) rows.push(splitRow(lines[i]));
+    out.push({ head: rows[0], rows: rows.slice(2) });
+  }
+  return out;
+}
+
+/** 某个标题下（到下一个同级或更高标题为止）表头正好是 head 的表格的行。 */
+function catalogTable(lines, [headingRe, head], where) {
+  const start = lines.findIndex((l) => headingRe.test(l));
+  must(start >= 0, `插件 API 总表（${where}）里找不到标题 ${headingRe}`);
+  let end = lines.findIndex((l, i) => i > start && /^#{1,3}\s/.test(l));
+  if (end < 0) end = lines.length;
+  const table = rawTables(lines.slice(start + 1, end)).find((t) => t.head.join('|') === head.join('|'));
+  must(table, `插件 API 总表（${where}）的 ${headingRe} 下找不到表头为 ${head.join(' | ')} 的表格`);
+  return table.rows;
+}
+
+const apiIDs = (cell) => [...cell.matchAll(/API-(\d+)/g)].map((m) => `API-${m[1].padStart(2, '0')}`);
+
+function catalogHalf(lines, lang) {
+  const L = CATALOG[lang];
+  const start = lines.findIndex((l) => L.half.test(l));
+  must(start >= 0, `插件 API 总表里找不到 ${L.half}`);
+  let end = lines.findIndex((l, i) => i > start && /^## /.test(l));
+  if (end < 0) end = lines.length;
+  const half = lines.slice(start, end);
+  const where = lang === 'zh' ? '中文' : 'English';
+  const statusOf = (cell, id) => {
+    const v = stripMd(cell).trim();
+    const s = API_STATUSES.find((x) => x[lang] === v || x.alias?.[lang]?.includes(v));
+    must(s, `插件 API 总表（${where}）里 ${id} 的状态“${cell}”不认识`);
+    return s.key;
+  };
+  const statusTable = rawTables(half).find((t) => t.head.join('|') === L.statuses.join('|'));
+  must(statusTable, `插件 API 总表（${where}）里找不到状态说明表`);
+  return {
+    statusMeaning: Object.fromEntries(statusTable.rows.map(([name, meaning]) => [statusOf(name, name), meaning])),
+    usable: catalogTable(half, L.usable, where).map(([id, name, status, now, gaps, domain]) => ({ id, name, status: statusOf(status, id), now, gaps, domain })),
+    planned: catalogTable(half, L.planned, where).map(([id, name, status, plan]) => ({ id, name, status: statusOf(status, id), plan })),
+    methods: catalogTable(half, L.methods, where).map(([apis, name, purpose, permission, protocol]) => ({ apis: apiIDs(apis), name, purpose, permission, protocol })),
+    notifications: catalogTable(half, L.notifications, where).map(([apis, name, purpose, granted]) => ({ apis: apiIDs(apis), name, granted, purpose })),
+    limits: catalogTable(half, L.limits, where).map(([item, limit]) => ({ item, limit })),
+  };
+}
+
+/** API 实施计划第 3 节：每个三级标题是一组，下面表格里的 API-NN 属于这一组。 */
+function apiGroups(plan) {
+  const lines = plan.split('\n');
+  const start = lines.findIndex((l) => /^## 3\.\s/.test(l));
+  must(start >= 0, 'API 实施计划里找不到第 3 节（API 任务清单）');
+  const groups = [];
+  for (let i = start + 1; i < lines.length && !/^## /.test(lines[i]); i++) {
+    const h = lines[i].match(/^### 3\.(\d+)\s+(.+?)\s*$/);
+    if (h) {
+      must(API_GROUP_EN[h[2]], `API 实施计划的分组“${h[2]}”没有英文标题，请在 build/data.mjs 的 API_GROUP_EN 里补上`);
+      groups.push({ key: `3.${h[1]}`, title: { zh: h[2], en: API_GROUP_EN[h[2]] }, ids: [] });
+      continue;
+    }
+    const r = lines[i].match(/^\|\s*API-(\d+)\b/);
+    if (r && groups.length) groups.at(-1).ids.push(`API-${r[1].padStart(2, '0')}`);
+  }
+  return groups;
+}
+
+/** 按 id（方法名、通知名或 API 编号）把两种语言的行配对；只在一边出现的行记警告，用另一边的文字。 */
+function pairRows(zh, en, key, what) {
+  const enBy = new Map(en.map((r) => [key(r), r]));
+  const zhKeys = new Set(zh.map(key));
+  for (const r of en) if (!zhKeys.has(key(r))) warn(`插件 API 总表的${what} ${key(r)} 只在英文半边出现`);
+  return zh.map((r) => {
+    const other = enBy.get(key(r));
+    if (!other) warn(`插件 API 总表的${what} ${key(r)} 只在中文半边出现`);
+    return { zh: r, en: other || r };
+  });
+}
+
+/**
+ * 插件 API-01–45：编号、名称、状态和说明来自 Core 的插件 API 总表（这个版本固定的 Core 提交），
+ * 分组来自 API 实施计划第 3 节。45 个编号必须在两处都恰好出现一次。
+ */
+export function loadPluginAPI(coreDir, litheDir) {
+  const coreSource = readJSON(path.join(coreDir, '.source.json'));
+  must(/^[0-9a-f]{40}$/.test(coreSource.commit || ''), '.sources/core/.source.json 缺少 Core 提交');
+  const catalog = fs.readFileSync(path.join(coreDir, 'shared/plugins/reference/api-catalog.md'), 'utf8').split('\n');
+  const plan = fs.readFileSync(path.join(litheDir, 'docs/development/macos-plugin-api-plan.md'), 'utf8');
+  const half = { zh: catalogHalf(catalog, 'zh'), en: catalogHalf(catalog, 'en') };
+
+  const rows = (lang) => [...half[lang].usable.map((r) => ({ ...r, planned: false })), ...half[lang].planned.map((r) => ({ ...r, planned: true }))];
+  const byID = new Map();
+  for (const { zh, en } of pairRows(rows('zh'), rows('en'), (r) => r.id, '编号')) {
+    must(/^API-\d{2}$/.test(zh.id), `插件 API 总表里的编号 ${zh.id} 格式不对`);
+    must(!byID.has(zh.id), `插件 API 总表里 ${zh.id} 出现了两次`);
+    must(zh.status === en.status && zh.planned === en.planned, `插件 API 总表里 ${zh.id} 的中英文状态不一致`);
+    byID.set(zh.id, {
+      id: zh.id,
+      num: Number(zh.id.slice(4)),
+      slug: zh.id.toLowerCase(),
+      status: zh.status,
+      planned: zh.planned,
+      name: { zh: zh.name, en: en.name },
+      now: { zh: zh.now || '', en: en.now || '' },
+      gaps: { zh: zh.gaps || '', en: en.gaps || '' },
+      domain: { zh: zh.domain || '', en: en.domain || '' },
+      plan: { zh: zh.plan || '', en: en.plan || '' },
+      methods: [],
+      notifications: [],
+    });
+  }
+  must(byID.size === API_TOTAL, `插件 API 总表应列出 ${API_TOTAL} 个编号，实际 ${byID.size} 个`);
+
+  const attach = (list, field, what) => {
+    // 方法名后面可能跟着说明（如“（提供者方法）”），两种语言写法不同，只按反引号里的名字配对。
+    const nameKey = (r) => (r.name.match(/`([^`]+)`/) || [, r.name])[1];
+    for (const { zh, en } of pairRows(list('zh'), list('en'), nameKey, what)) {
+      must(zh.apis.length, `插件 API 总表的${what} ${zh.name} 没写 API 编号`);
+      const entry = { key: nameKey(zh), name: { zh: zh.name, en: en.name }, apis: zh.apis, protocol: zh.protocol, purpose: { zh: zh.purpose, en: en.purpose }, permission: { zh: zh.permission || '', en: en.permission || '' }, granted: { zh: zh.granted || '', en: en.granted || '' } };
+      for (const id of zh.apis) {
+        must(byID.has(id), `插件 API 总表的${what} ${zh.name} 写的 ${id} 不在编号表里`);
+        byID.get(id)[field].push(entry);
+      }
+    }
+  };
+  attach((l) => half[l].methods, 'methods', '宿主方法');
+  attach((l) => half[l].notifications, 'notifications', '宿主通知');
+
+  const groups = apiGroups(plan);
+  const grouped = new Set();
+  for (const g of groups) {
+    for (const id of g.ids) {
+      must(byID.has(id), `API 实施计划第 3 节的 ${id} 不在插件 API 总表里`);
+      must(!grouped.has(id), `API 实施计划第 3 节里 ${id} 出现了两次`);
+      grouped.add(id);
+      byID.get(id).group = g.key;
+    }
+  }
+  for (const id of byID.keys()) must(grouped.has(id), `${id} 不在 API 实施计划第 3 节的任何分组里`);
+
+  const apis = groups.flatMap((g) => g.ids.map((id) => byID.get(id)));
+  // 限制表的两种语言没有共同的键，按行号配对。
+  if (half.zh.limits.length !== half.en.limits.length) warn(`插件 API 总表的限制表中文 ${half.zh.limits.length} 行、英文 ${half.en.limits.length} 行`);
+  const limits = half.zh.limits.map((zh, i) => {
+    const en = half.en.limits[i] || zh;
+    return { item: { zh: zh.item, en: en.item }, limit: { zh: zh.limit, en: en.limit } };
+  });
+  return {
+    coreCommit: coreSource.commit,
+    catalogPath: 'shared/plugins/reference/api-catalog.md',
+    statusMeaning: { zh: half.zh.statusMeaning, en: half.en.statusMeaning },
+    groups: groups.map((g) => ({ key: g.key, title: g.title, apis: g.ids.map((id) => byID.get(id)) })),
+    apis,
+    limits,
+  };
+}
+
 /* ------------------------------------------------------------------ 汇总 */
 
-export async function loadAll({ root, litheDir, storeDir, cache }) {
+export async function loadAll({ root, litheDir, storeDir, coreDir, cache }) {
   const config = readJSON(path.join(root, 'site.config.json'));
   const source = readJSON(path.join(litheDir, '.source.json'));
   const storeSource = readJSON(path.join(storeDir, '.source.json'));
@@ -663,8 +869,9 @@ export async function loadAll({ root, litheDir, storeDir, cache }) {
   const downloads = loadDownloads(source.tag, ghReleases);
   const benchmarks = loadBenchmarks(readme);
   const matrix = loadMatrix(litheDir);
+  const pluginAPI = loadPluginAPI(coreDir, litheDir);
   const store = await loadStore(storeDir, gh);
   const community = await loadCommunity(gh, config.repos.lithe);
 
-  return { config, source: { lithe: source, store: storeSource }, releases, downloads, benchmarks, matrix, store, community };
+  return { config, source: { lithe: source, store: storeSource }, releases, downloads, benchmarks, matrix, pluginAPI, store, community };
 }

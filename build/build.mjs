@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // 构建整个官网到 dist/。没有任何 npm 依赖，只要 Node 22 及以上。
 //
-//   node build/build.mjs [--lithe .sources/lithe] [--store .sources/store] [--out dist]
-//                        [--cache] [--base-url https://lithe.top] [--allow-missing]
+//   node build/build.mjs [--lithe .sources/lithe] [--store .sources/store] [--core .sources/core]
+//                        [--out dist] [--cache] [--base-url https://lithe.top] [--allow-missing]
 //
 // --cache          GitHub API 的响应缓存到 .cache/github，反复本地构建时不再请求。
 // --allow-missing  文档目录里还没写的页面显示“正在编写”，不让构建失败（只用于本地预览）。
@@ -17,6 +17,7 @@ import { makeContext, renderPage, outputPath } from './layout.mjs';
 import { renderHome } from './pages/home.mjs';
 import { renderPlugins, renderPlugin, pluginsMarkdown, pluginMarkdown } from './pages/plugins.mjs';
 import { loadDocs, renderDoc } from './pages/docs.mjs';
+import { renderAPI, apiTarget } from './pages/api.mjs';
 import { renderReleases, renderRelease, releaseMarkdown, releaseFeed } from './pages/releases.mjs';
 import { renderNotFound } from './pages/notfound.mjs';
 import { pluginPath } from './pages/common.mjs';
@@ -26,7 +27,7 @@ const FOOTER_DOCS = ['install', 'first-project', 'plugins-manage', 'faq'];
 const SCREENSHOT_EXT = /\.(png|jpe?g|webp)$/i;
 
 function parseArgs(argv) {
-  const opts = { lithe: '.sources/lithe', store: '.sources/store', out: 'dist', cache: false, baseURL: null, allowMissing: false };
+  const opts = { lithe: '.sources/lithe', store: '.sources/store', core: '.sources/core', out: 'dist', cache: false, baseURL: null, allowMissing: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const value = () => {
@@ -35,6 +36,7 @@ function parseArgs(argv) {
     };
     if (a === '--lithe') opts.lithe = value();
     else if (a === '--store') opts.store = value();
+    else if (a === '--core') opts.core = value();
     else if (a === '--out') opts.out = value();
     else if (a === '--cache') opts.cache = true;
     else if (a === '--base-url') opts.baseURL = value();
@@ -94,7 +96,7 @@ const mdPath = (lang, target) => path.join(lang === 'zh' ? 'zh' : '', target, 'i
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const out = path.resolve(ROOT, opts.out);
-  const data = await loadAll({ root: ROOT, litheDir: path.resolve(ROOT, opts.lithe), storeDir: path.resolve(ROOT, opts.store), cache: opts.cache });
+  const data = await loadAll({ root: ROOT, litheDir: path.resolve(ROOT, opts.lithe), storeDir: path.resolve(ROOT, opts.store), coreDir: path.resolve(ROOT, opts.core), cache: opts.cache });
   if (opts.baseURL) data.config.baseURL = opts.baseURL.replace(/\/$/, '');
   data.builtOn = new Date().toISOString().slice(0, 10);
   data.assetVersion = assetVersion();
@@ -142,6 +144,16 @@ async function main() {
         llms[lang].full.push(result.md);
       }
       search[lang].push({ k: 'doc', t: d.title[lang], u: ctx.url(target).slice(ctx.root.length), d: d.description[lang] || tr(lang, d.group.title), w: result.text.slice(0, 1200) });
+    }
+
+    // 插件 API：每个 API 一页详情，挂在文档“插件 API”下面
+    for (const api of data.pluginAPI.apis) {
+      const target = apiTarget(api);
+      const { ctx, result } = page(lang, target, (c) => renderAPI(c, docs, api));
+      write(out, mdPath(lang, target), result.md);
+      llms[lang].docs.push({ title: result.page.title, url: ctx.abs(`${target}index.md`), description: result.page.description });
+      llms[lang].full.push(result.md);
+      search[lang].push({ k: 'doc', u: ctx.url(target).slice(ctx.root.length), ...result.search });
     }
 
     // 发布说明

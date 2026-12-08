@@ -5,6 +5,7 @@ import { esc } from '../markdown.mjs';
 import { tr, fmt, formatBytes, formatNumber, areaName, matrixStatusLabel, MATRIX_STATUS_COLORS, MATRIX_IMPL_ORDER, ui } from '../strings.mjs';
 import { benchTable } from './home.mjs';
 import { matrixBars, releaseRows, copyButton } from './common.mjs';
+import { API_BLOCKS } from './api.mjs';
 
 export const BLOCK_RE = /^@@LITHE_BLOCK_([a-z0-9-]+)@@$/;
 
@@ -221,6 +222,9 @@ function matrixMd(ctx) {
   return out.join('\n');
 }
 
+// 插件 API 的生成块在 api.mjs。api.mjs 经 docs.mjs 又引用本文件，所以只在调用时查表，不在模块加载时合并。
+const blockFor = (name) => BLOCKS[name] || API_BLOCKS[name];
+
 /** 把 Markdown 里的生成块换成占位段落，渲染后再换回 HTML；同时给出 Markdown 版本。 */
 export function expandBlocks(ctx, md, { allowUnknown = false } = {}) {
   const used = [];
@@ -236,7 +240,7 @@ export function expandBlocks(ctx, md, { allowUnknown = false } = {}) {
       htmlSrc.push(line);
       continue;
     }
-    const block = BLOCKS[m[1]];
+    const block = blockFor(m[1]);
     if (!block) {
       if (allowUnknown) {
         mdOut.push(line);
@@ -252,7 +256,9 @@ export function expandBlocks(ctx, md, { allowUnknown = false } = {}) {
   return {
     md: mdOut.join('\n'),
     source: htmlSrc.join('\n'),
-    fill: (html) => html.replace(/<p>LITHEBLOCK(\d+)TOKEN<\/p>/g, (s, i) => `<div class="gen-block" data-block="${used[Number(i)]}">${BLOCKS[used[Number(i)]].html(ctx)}</div>`),
+    // 有的生成块自带标题（toc: true），这些标题也要进右侧目录。
+    toc: used.some((name) => blockFor(name).toc),
+    fill: (html) => html.replace(/<p>LITHEBLOCK(\d+)TOKEN<\/p>/g, (s, i) => `<div class="gen-block" data-block="${used[Number(i)]}">${blockFor(used[Number(i)]).html(ctx)}</div>`),
   };
 }
 

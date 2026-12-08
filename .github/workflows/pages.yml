@@ -1,9 +1,10 @@
 name: Pages
 
 # Builds lithe.top and publishes it to GitHub Pages.
-# The build reads the latest stable Lithe release tag and Lithe Store main
-# (scripts/export-local-sources.sh, the same script used for local previews), plus the
-# GitHub API for release dates, plugin READMEs, stars and contributors.
+# The build reads the latest stable Lithe release tag, Lithe Store main and the plugin API
+# catalog at the Rust Core commit that tag pins (scripts/export-local-sources.sh, the same
+# script used for local previews), plus the GitHub API for release dates, plugin READMEs,
+# stars and contributors.
 # It runs on every push to main, on demand, and every six hours so new releases and
 # plugins go live without a commit here.
 on:
@@ -37,10 +38,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Export Lithe and Store sources
+      - name: Export Lithe, Store and Core sources
         env:
           GH_TOKEN: ${{ github.token }}
         # The Lithe repository is large, so only the paths the site reads are checked out.
+        # Core files are read through the GitHub API by the export script, so Core is not cloned.
         run: |
           set -euo pipefail
           tag="$(gh api repos/1lck/Lithe-IDEA/releases/latest --jq .tag_name)"

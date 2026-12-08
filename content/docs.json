@@ -57,6 +57,7 @@
         { "id": "plugins-manage", "title": { "zh": "安装和管理插件", "en": "Install and manage plugins" } },
         { "id": "plugins-trust", "title": { "zh": "插件的安全与信任", "en": "Plugin safety and trust" } },
         { "id": "plugins-dev", "title": { "zh": "开发插件", "en": "Build a plugin" } },
+        { "id": "plugin-api", "title": { "zh": "插件 API", "en": "Plugin API" } },
         { "id": "plugins-publish", "title": { "zh": "发布到插件市场", "en": "Publish to the Marketplace" } }
       ]
     },

@@ -89,10 +89,20 @@ export function renderDocBody(ctx, page) {
   // .md 副本给 AI 和“复制为 Markdown”用：站内链接换成绝对地址。
   const absLink = (u) => (u && u.startsWith('/') && !u.startsWith('//') ? ctx.data.config.baseURL.replace(/\/$/, '') + (lang === 'zh' && !u.startsWith('/static/') ? `/zh${u}` : u) : u);
   const md = blocks.md.replace(/\]\((\/[^)\s]*)\)/g, (m, u) => `](${absLink(u)})`);
-  return { html: blocks.fill(html), headings, md: `# ${page.title[lang]}\n\n${md.trim()}\n` };
+  const full = blocks.fill(html);
+  return { html: full, headings: blocks.toc ? headingsOf(full) : headings, md: `# ${page.title[lang]}\n\n${md.trim()}\n` };
 }
 
-function sidebar(ctx, docs, current) {
+/** 从渲染好的 HTML 里按顺序取二、三级标题；生成块里的标题也算。标题里的计数（.cnt）不进目录。 */
+function headingsOf(html) {
+  return [...html.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)].map((m) => ({
+    level: Number(m[1]),
+    id: m[2],
+    text: stripTags(m[3].replace(/<span class="cnt">[\s\S]*?<\/span>/g, '')),
+  }));
+}
+
+export function sidebar(ctx, docs, current) {
   const { lang } = ctx;
   return `<nav class="dside" aria-label="${esc(ui(lang, 'navDocs'))}">
   <label class="search side-search"><span class="dim" aria-hidden="true">⌕</span><input type="search" id="docFilter" placeholder="${esc(tr(lang, { zh: '筛选文档', en: 'Filter docs' }))}" aria-label="${esc(tr(lang, { zh: '筛选文档', en: 'Filter docs' }))}"></label>
