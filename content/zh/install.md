@@ -36,6 +36,8 @@ brew upgrade --cask lithe
 
 从上面的表格下载 Windows x64 安装程序（`.exe`），双击按提示安装。
 
+Arm 芯片的 Windows 电脑目前没有专用安装包，同样下载 x64 安装程序，由 Windows 自带的转译运行。
+
 ## Linux
 
 一条命令为当前用户安装，不需要 `sudo`：

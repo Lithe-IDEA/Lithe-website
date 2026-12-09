@@ -1,12 +1,12 @@
 name: Pages
 
 # Builds lithe.top and publishes it to GitHub Pages.
-# The build reads the latest stable Lithe release tag, Lithe Store main and the plugin API
-# catalog at the Rust Core commit that tag pins (scripts/export-local-sources.sh, the same
-# script used for local previews), plus the GitHub API for release dates, plugin READMEs,
-# stars and contributors.
-# It runs on every push to main, on demand, and every six hours so new releases and
-# plugins go live without a commit here.
+# The build reads the latest stable Lithe release tag, the feature matrix on Lithe main,
+# Lithe Store main and the plugin API catalog at the Rust Core commit that tag pins
+# (scripts/export-local-sources.sh, the same script used for local previews), plus the
+# GitHub API for release dates, plugin READMEs, stars, downloads and contributors.
+# It runs on every push to main, on demand, and every six hours so new releases, plugins
+# and feature matrix reviews go live without a commit here.
 on:
   push:
     branches: [main]
@@ -49,8 +49,12 @@ jobs:
           lithe="$RUNNER_TEMP/lithe"
           git clone -q --depth 1 --branch "$tag" --filter=blob:none --sparse https://github.com/1lck/Lithe-IDEA.git "$lithe"
           scripts/export-local-sources.sh --paths | sed "s|^|/|" | xargs git -C "$lithe" sparse-checkout set --no-cone
+          # The feature matrix is read from main, not from the release tag.
+          lithe_main="$RUNNER_TEMP/lithe-main"
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/1lck/Lithe-IDEA.git "$lithe_main"
+          scripts/export-local-sources.sh --matrix-paths | sed "s|^|/|" | xargs git -C "$lithe_main" sparse-checkout set --no-cone
           git clone -q --depth 1 https://github.com/Lithe-IDEA/Lithe-store.git "$RUNNER_TEMP/store"
-          scripts/export-local-sources.sh "$lithe" "$RUNNER_TEMP/store" "$tag"
+          scripts/export-local-sources.sh "$lithe" "$RUNNER_TEMP/store" "$tag" "$lithe_main"
 
       - name: Build site
         env:

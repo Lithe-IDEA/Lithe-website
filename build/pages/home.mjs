@@ -25,11 +25,41 @@ export function renderHome(ctx) {
     linux: { label: 'Linux', text: cfg.install.linux, copy: true },
     win: { label: 'Windows', text: winExe ? winExe.name : '', href: winExe?.url, copy: false },
   };
+  // 按“系统 → 架构”给出推荐。site.js 识别出架构就用对应一项；认不出时用 fallback 指定的那一项。
+  // Safari 和 Firefox 分不出 Apple Silicon 和 Intel，所以 Mac 默认推荐 Apple Silicon，另一种芯片的链接始终在旁边。
+  // Windows 只发布 x64 包，Arm 电脑上由系统转译运行。
+  const a = dl.assets;
+  const links = (...pairs) => pairs.filter(([asset]) => asset).map(([asset, label]) => ({ label, href: asset.url }));
+  const macLabel = L('下载 macOS 版', 'Download for macOS');
+  const winPick = (note) => ({ label: L('下载 Windows 版', 'Download for Windows'), href: winExe?.url || dl.url, note, alts: [] });
+  const linuxLabel = L('Linux 一行安装', 'Install on Linux');
+  const linuxPick = (arch, deb, rpm, tar) => ({
+    label: linuxLabel,
+    href: '#install-cmd',
+    note: fmt(L('Linux {arch} · 一行安装不需要 sudo', 'Linux {arch} · one-line install, no sudo'), { arch }),
+    alts: links([deb, '.deb'], [rpm, '.rpm'], [tar, '.tar.gz']),
+  });
   const downloadsJSON = {
-    mac: { label: L('下载 macOS 版', 'Download for macOS'), href: dl.assets.macArm64?.url || dl.url, note: L('macOS 13+ · Apple Silicon', 'macOS 13+ · Apple Silicon'), alt: dl.assets.macX64 ? { label: L('Intel 版', 'Intel build'), href: dl.assets.macX64.url } : null },
-    win: { label: L('下载 Windows 版', 'Download for Windows'), href: winExe?.url || dl.url, note: 'Windows x64' },
-    linux: { label: L('Linux 一行安装', 'Install on Linux'), href: '#install-cmd', note: L('x64 / arm64 · 不需要 sudo', 'x64 / arm64 · no sudo needed') },
+    mac: {
+      fallback: 'arm64',
+      arm64: { label: macLabel, href: a.macArm64?.url || dl.url, note: 'macOS 13+ · Apple Silicon', alts: links([a.macX64, L('Intel 芯片的 Mac 用这个', 'Intel Mac? Get this one')]) },
+      x64: { label: macLabel, href: a.macX64?.url || dl.url, note: 'macOS 13+ · Intel', alts: links([a.macArm64, L('Apple Silicon 版', 'Apple Silicon build')]) },
+    },
+    win: {
+      fallback: 'x64',
+      x64: winPick('Windows x64'),
+      arm64: winPick(L('Windows x64 · 这台电脑是 Arm 芯片，由系统转译运行', 'Windows x64 · this PC has an Arm chip; Windows runs it under emulation')),
+    },
+    linux: {
+      fallback: 'any',
+      any: { label: linuxLabel, href: '#install-cmd', note: L('x64 / arm64 · 脚本自动选架构，不需要 sudo', 'x64 / arm64 · the script picks the architecture, no sudo needed'), alts: [] },
+      x64: linuxPick('x64', a.debX64, a.rpmX64, a.tarX64),
+      arm64: linuxPick('arm64', a.debArm64, a.rpmArm64, a.tarArm64),
+    },
   };
+  const macDefault = downloadsJSON.mac.arm64;
+  // 和 site.js 的 renderPick 拼法一致：说明 · 其他架构或格式的链接 · 版本号。
+  const noteHTML = (pick) => [esc(pick.note), ...pick.alts.map((x) => `<a class="link-arrow" href="${esc(x.href)}">${esc(x.label)}</a>`), `v${esc(dl.version)}`].join(' · ');
 
   const lanes = b.editors
     .map((e) => {
@@ -55,10 +85,10 @@ export function renderHome(ctx) {
         ),
       )}</p>
       <div class="cta-row" id="download">
-        <a class="btn btn-primary" id="dlMain" href="${esc(downloadsJSON.mac.href)}">${esc(downloadsJSON.mac.label)}</a>
+        <a class="btn btn-primary" id="dlMain" href="${esc(macDefault.href)}">${esc(macDefault.label)}</a>
         <a class="btn btn-ghost" href="${ctx.url('docs/install/')}">${L('其他平台与安装方式', 'Other platforms and options')}</a>
       </div>
-      <p class="dl-note dim" id="dlNote" data-version="${esc(dl.version)}">${esc(downloadsJSON.mac.note)}${downloadsJSON.mac.alt ? ` · <a class="link-arrow" href="${esc(downloadsJSON.mac.alt.href)}">${esc(downloadsJSON.mac.alt.label)}</a>` : ''} · v${esc(dl.version)}</p>
+      <p class="dl-note dim" id="dlNote" data-version="${esc(dl.version)}">${noteHTML(macDefault)}</p>
       <div class="os-tabs" id="osTabs" role="tablist">${Object.entries(cmds)
         .map(([k, c], i) => `<button type="button" role="tab" data-os="${k}"${i === 0 ? ' class="on" aria-selected="true"' : ' aria-selected="false"'}>${c.label}</button>`)
         .join('')}</div>
@@ -296,7 +326,7 @@ export function renderHome(ctx) {
     [L('Lithe 收费吗？', 'Is Lithe free?'), L('免费，Apache-2.0 开源。AI 功能用的是你自己安装和登录的 CLI，费用按你和模型厂商之间的约定。', 'Yes. Lithe is open source under Apache-2.0. AI features use the CLIs you install and sign in to yourself, so any cost is between you and the model provider.')],
     [
       L('支持哪些系统？', 'Which systems are supported?'),
-      fmt(L('macOS 13+（Apple Silicon 和 Intel）、Windows x64、Linux x64 / arm64。macOS 和 Windows 各自做到哪一步，在<a class="link-arrow" href="{href}">功能矩阵</a>里逐项公开。', 'macOS 13+ (Apple Silicon and Intel), Windows x64, and Linux x64 / arm64. How far macOS and Windows have come is listed item by item in the <a class="link-arrow" href="{href}">feature matrix</a>.'), { href: ctx.url('docs/matrix/') }),
+      fmt(L('macOS 13+（Apple Silicon 和 Intel）、Windows x64、Linux x64 / arm64。{platforms} 各自做到哪一步，在<a class="link-arrow" href="{href}">功能矩阵</a>里逐项公开。', 'macOS 13+ (Apple Silicon and Intel), Windows x64, and Linux x64 / arm64. How far {platforms} have each come is listed item by item in the <a class="link-arrow" href="{href}">feature matrix</a>.'), { href: ctx.url('docs/matrix/'), platforms: platformList(lang, data.matrix.platforms) }),
     ],
     [L('为什么这么轻？', 'Why is it so light?'), L('界面用 Viva（一个用 Go 写的原生界面框架），不基于 Electron；通用逻辑在 Rust Core；语言服务、构建、调试都是插件，用到才启动。', 'The interface is built with Viva, a native UI framework written in Go, not Electron. Shared logic lives in a Rust core, and language servers, builds and debuggers are plugins that start only when needed.')],
     [

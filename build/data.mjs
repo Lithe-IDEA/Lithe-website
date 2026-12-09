@@ -453,8 +453,14 @@ export function loadDownloads(tag, ghReleases) {
 
 /* ------------------------------------------------------------------ 功能矩阵 */
 
-export function loadMatrix(litheDir) {
-  const dir = path.join(litheDir, 'shared/platform-feature-matrix');
+/**
+ * 功能矩阵读主仓库 main 的最新提交（.sources/matrix），不读稳定版标签：
+ * 矩阵是工程盘点记录，盘点 PR 合入后下一次构建就显示，不等发版。
+ */
+export function loadMatrix(matrixDir) {
+  const source = readJSON(path.join(matrixDir, '.source.json'));
+  must(/^[0-9a-f]{40}$/.test(source.commit || ''), '.sources/matrix/.source.json 缺少主仓库提交');
+  const dir = path.join(matrixDir, 'shared/platform-feature-matrix');
   const meta = readJSON(path.join(dir, 'metadata.json'));
   must(meta.statusDefinitions?.implementation && meta.statusDefinitions?.verification, '功能矩阵 metadata.json 缺少状态定义');
   const features = fs
@@ -482,6 +488,7 @@ export function loadMatrix(litheDir) {
   const order = new Map(areas.map((a, i) => [a.name, i]));
   features.sort((a, b) => order.get(a.area) - order.get(b.area) || String(a.group).localeCompare(String(b.group), 'zh') || a.id.localeCompare(b.id));
   return {
+    source,
     lastReviewed: meta.lastReviewed,
     review: meta.review,
     definitions: meta.statusDefinitions,
@@ -1025,7 +1032,7 @@ export function loadPluginAPI(coreDir, litheDir) {
 
 /* ------------------------------------------------------------------ 汇总 */
 
-export async function loadAll({ root, litheDir, storeDir, coreDir, cache }) {
+export async function loadAll({ root, litheDir, matrixDir, storeDir, coreDir, cache }) {
   const config = readJSON(path.join(root, 'site.config.json'));
   const source = readJSON(path.join(litheDir, '.source.json'));
   const storeSource = readJSON(path.join(storeDir, '.source.json'));
@@ -1037,7 +1044,7 @@ export async function loadAll({ root, litheDir, storeDir, coreDir, cache }) {
   const releases = loadReleases(litheDir, ghReleases);
   const downloads = loadDownloads(source.tag, ghReleases);
   const benchmarks = loadBenchmarks(readme);
-  const matrix = loadMatrix(litheDir);
+  const matrix = loadMatrix(matrixDir);
   const pluginAPI = loadPluginAPI(coreDir, litheDir);
   const store = await loadStore(storeDir, gh);
   const community = await loadCommunity(gh, [config.repos.lithe, config.repos.core]);

@@ -120,11 +120,16 @@ export const BLOCKS = {
     md: (ctx) => matrixSummaryMd(ctx),
   },
   'matrix-statuses': {
-    html: (ctx) => `<ul class="status-list">${matrixStatuses(ctx)
-      .map((x) => `<li>${statusCell(ctx, x.key)}<span>${esc(x.description)}</span></li>`)
-      .join('')}</ul><p class="small dim">${esc(fmt(tr(ctx.lang, { zh: '最后一次逐项盘点：{date}', en: 'Last reviewed item by item: {date}' }), { date: ctx.data.matrix.lastReviewed }))}</p>`,
-    md: (ctx) =>
-      [...matrixStatuses(ctx).map((x) => `- ${x.icon} **${x.label}**: ${x.description}`), '', fmt(tr(ctx.lang, { zh: '最后一次逐项盘点：{date}', en: 'Last reviewed item by item: {date}' }), { date: ctx.data.matrix.lastReviewed })].join('\n'),
+    html: (ctx) => {
+      const { reviewed, sourceText, commitURL, short } = matrixSourceInfo(ctx);
+      return `<ul class="status-list">${matrixStatuses(ctx)
+        .map((x) => `<li>${statusCell(ctx, x.key)}<span>${esc(x.description)}</span></li>`)
+        .join('')}</ul><p class="small dim">${esc(reviewed)} · ${esc(sourceText)} <a href="${esc(commitURL)}" target="_blank" rel="noopener"><code>${esc(short)}</code></a></p>`;
+    },
+    md: (ctx) => {
+      const { reviewed, sourceText, commitURL, short } = matrixSourceInfo(ctx);
+      return [...matrixStatuses(ctx).map((x) => `- ${x.icon} **${x.label}**: ${x.description}`), '', `${reviewed} · ${sourceText} [\`${short}\`](${commitURL})`].join('\n');
+    },
   },
   matrix: {
     html: (ctx) => matrixTable(ctx),
@@ -150,6 +155,18 @@ const MATRIX_STATUS_DESC_EN = {
   'platform-specific': 'Deliberately belongs to some platforms only; matching it on the others isn’t a goal.',
   unassessed: 'Not checked item by item yet, so it can’t be called implemented or missing.',
 };
+
+/** 矩阵数据来源：主仓库 main 上的提交和提交日期。 */
+function matrixSourceInfo(ctx) {
+  const m = ctx.data.matrix;
+  const L = (zh, en) => tr(ctx.lang, { zh, en });
+  return {
+    reviewed: fmt(L('最后一次逐项盘点：{date}', 'Last reviewed item by item: {date}'), { date: m.lastReviewed }),
+    sourceText: fmt(L('数据取自主仓库 main 分支 {date} 的提交', 'Data from the main branch of the main repository, commit of {date}'), { date: m.source.date }),
+    commitURL: `https://github.com/${ctx.data.config.repos.lithe}/tree/${m.source.commit}/shared/platform-feature-matrix`,
+    short: m.source.commit.slice(0, 7),
+  };
+}
 
 function matrixStatuses(ctx) {
   const { lang, data } = ctx;

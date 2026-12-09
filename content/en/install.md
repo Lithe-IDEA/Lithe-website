@@ -36,6 +36,8 @@ If macOS says it can’t verify the developer the first time you open Lithe, see
 
 Download the Windows x64 installer (`.exe`) from the table above, run it and follow the prompts.
 
+There is no dedicated build for Windows on Arm yet. Download the same x64 installer; Windows runs it under its built-in emulation.
+
 ## Linux
 
 Install for your user with one command, no `sudo` needed:

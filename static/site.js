@@ -420,6 +420,23 @@
   }
 
   /* ---------- 首页：下载 ---------- */
+  // CPU 架构：Chromium 系浏览器用用户代理提示（Client Hints）拿到真实架构；Linux 的 UA 自带 x86_64 / aarch64。
+  // Safari 和 Firefox 在 Mac 上一律报 Intel，分不出 Apple Silicon，所以这里返回空串，交给 dlData 的 fallback。
+  async function cpuArch() {
+    try {
+      const h = await navigator.userAgentData?.getHighEntropyValues?.(['architecture', 'bitness']);
+      if (h?.architecture === 'arm') return 'arm64';
+      if (h?.architecture === 'x86' && h.bitness !== '32') return 'x64';
+    } catch {
+      // 浏览器拒绝提供提示时退回 UA。
+    }
+    const ua = navigator.userAgent.toLowerCase();
+    if (OS === 'mac') return '';
+    if (/aarch64|arm64/.test(ua)) return 'arm64';
+    if (/x86_64|x64|amd64|win64|wow64/.test(ua)) return 'x64';
+    return '';
+  }
+
   const dl = readJSON('dlData');
   if (dl) {
     const tabs = $$('#osTabs [data-os]');
@@ -431,16 +448,23 @@
       for (const c of cmds) c.hidden = c.dataset.cmd !== key;
     };
     for (const b of tabs) b.addEventListener('click', () => selectOS(b.dataset.os));
-    const pick = dl[OS];
     const main = $('#dlMain');
     const note = $('#dlNote');
-    if (pick && main && note) {
+    // 和 home.mjs 的 noteHTML 拼法一致：说明 · 其他架构或格式的链接 · 版本号。
+    const renderPick = (pick) => {
       main.textContent = pick.label;
       main.href = pick.href;
-      const version = note.dataset.version ? ` · v${esc(note.dataset.version)}` : '';
-      const alt = pick.alt ? ` · <a class="link-arrow" href="${esc(pick.alt.href)}">${esc(pick.alt.label)}</a>` : '';
-      note.innerHTML = `${esc(pick.note)}${alt}${version}`;
+      const version = note.dataset.version ? [`v${esc(note.dataset.version)}`] : [];
+      const alts = (pick.alts || []).map((x) => `<a class="link-arrow" href="${esc(x.href)}">${esc(x.label)}</a>`);
+      note.innerHTML = [esc(pick.note), ...alts, ...version].join(' · ');
+    };
+    const byOS = dl[OS];
+    if (byOS && main && note) {
+      renderPick(byOS[byOS.fallback]);
       selectOS(OS);
+      cpuArch().then((arch) => {
+        if (arch && byOS[arch]) renderPick(byOS[arch]);
+      });
     }
   }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 构建整个官网到 dist/。没有任何 npm 依赖，只要 Node 22 及以上。
 //
-//   node build/build.mjs [--lithe .sources/lithe] [--store .sources/store] [--core .sources/core]
+//   node build/build.mjs [--lithe .sources/lithe] [--matrix .sources/matrix] [--store .sources/store] [--core .sources/core]
 //                        [--out dist] [--cache] [--base-url https://lithe.top] [--allow-missing]
 //
 // --cache          GitHub API 的响应缓存到 .cache/github，反复本地构建时不再请求。
@@ -28,7 +28,7 @@ const FOOTER_DOCS = ['install', 'first-project', 'plugins-manage', 'faq'];
 const SCREENSHOT_EXT = /\.(png|jpe?g|webp)$/i;
 
 function parseArgs(argv) {
-  const opts = { lithe: '.sources/lithe', store: '.sources/store', core: '.sources/core', out: 'dist', cache: false, baseURL: null, allowMissing: false };
+  const opts = { lithe: '.sources/lithe', matrix: '.sources/matrix', store: '.sources/store', core: '.sources/core', out: 'dist', cache: false, baseURL: null, allowMissing: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const value = () => {
@@ -36,6 +36,7 @@ function parseArgs(argv) {
       return argv[++i];
     };
     if (a === '--lithe') opts.lithe = value();
+    else if (a === '--matrix') opts.matrix = value();
     else if (a === '--store') opts.store = value();
     else if (a === '--core') opts.core = value();
     else if (a === '--out') opts.out = value();
@@ -97,7 +98,7 @@ const mdPath = (lang, target) => path.join(lang === 'zh' ? 'zh' : '', target, 'i
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const out = path.resolve(ROOT, opts.out);
-  const data = await loadAll({ root: ROOT, litheDir: path.resolve(ROOT, opts.lithe), storeDir: path.resolve(ROOT, opts.store), coreDir: path.resolve(ROOT, opts.core), cache: opts.cache });
+  const data = await loadAll({ root: ROOT, litheDir: path.resolve(ROOT, opts.lithe), matrixDir: path.resolve(ROOT, opts.matrix), storeDir: path.resolve(ROOT, opts.store), coreDir: path.resolve(ROOT, opts.core), cache: opts.cache });
   if (opts.baseURL) data.config.baseURL = opts.baseURL.replace(/\/$/, '');
   data.builtOn = new Date().toISOString().slice(0, 10);
   data.assetVersion = assetVersion();
