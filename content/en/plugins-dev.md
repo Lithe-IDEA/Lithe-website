@@ -11,13 +11,13 @@ Plugins can add language services, build systems, debug adapters, version contro
 
 - Develop the plugin in its own repository. You do not need to clone the main Lithe repository or send plugin code to it.
 - Have a project ready where you can exercise the plugin in a real workspace.
-- If the plugin needs a backend process, choose an SDK first. Plugins that only provide a language server, run and test integration do not need one.
+- Read [Declarative plugins](/docs/plugins-declarative/) first to see whether your feature can be built from declarations alone. A plugin made only of declarations needs no backend; if you do need one, choose an SDK.
 
 ## Start from an example plugin
 
-1. Start from the [PHP plugin](https://github.com/Lithe-IDEA/lithe-plugin-php). It needs no backend, starts its language server with a system command and declares run and test, so it is a complete plugin you can adapt.
-2. Change the ID, name, languages and language server in `plugin.json`. Use a reverse-domain ID such as `io.github.<your-name>.zig-support`; do not use the `dev.lithe` namespace.
-3. Prepare the plugin code during the build. A language server can be bundled with the plugin, or declared so Lithe downloads and verifies it after installation review.
+1. Start from the [LLDB debugging plugin](https://github.com/Lithe-IDEA/lithe-plugin-lldb). It has no backend and provides languages, a debug adapter, settings, a tool definition and an installer for a missing command purely through declarations, so it is a complete plugin you can adapt.
+2. Change the ID and name in `plugin.json`, then rewrite its declarations for the tool you are integrating. Use a reverse-domain ID such as `io.github.<your-name>.zig-support`; do not use the `dev.lithe` namespace.
+3. Prepare the plugin package during the build. Programs the plugin runs can be bundled with it or be commands already on the user’s machine; for a missing command, declare how to install it, and Lithe installs it once the user confirms.
 4. Install the plugin locally with the workflow below and confirm that it starts and provides its feature.
 5. Before publishing, create a formal Release in your own repository, add `lithe-plugin-index.json` at the repository root, and run through the real installation path.
 
@@ -88,6 +88,7 @@ The full contract, guides, reference and SDKs live in the [plugin development do
 
 ## Related
 
+- [Declarative plugins](/docs/plugins-declarative/)
 - [Install and manage plugins](/docs/plugins-manage/)
 - [Publish to the Marketplace](/docs/plugins-publish/)
 - [Logs and diagnostics](/docs/logs/)

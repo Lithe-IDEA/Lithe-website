@@ -11,13 +11,13 @@ Lithe 的插件是一个目录，里面用 `plugin.json` 声明插件提供的�
 
 - 插件在自己的仓库里开发。不需要克隆 Lithe 主仓库，也不需要向主仓库提交插件代码。
 - 准备一个可以打开的项目，用来验证插件在真实工作区里的行为。
-- 如果要写后端进程，先确定用哪种 SDK；只用语言服务器、运行和测试的插件不需要后端。
+- 先看 [声明式插件](/docs/plugins-declarative/)，确认要做的功能能不能只用声明完成。只用声明的插件不需要后端；需要后端时，再确定用哪种 SDK。
 
 ## 从示例插件起步
 
-1. 参照 [PHP 插件](https://github.com/Lithe-IDEA/lithe-plugin-php) 起步。它不需要后端，用系统命令启动语言服务器，并声明了运行和测试，是可以照着改的完整插件。
-2. 修改 `plugin.json` 里的 ID、名称、语言和语言服务器。ID 使用自己的反向域名，例如 `io.github.<你的用户名>.zig-support`，不要使用 `dev.lithe` 开头的命名空间。
-3. 在构建阶段准备插件代码。语言服务器可以随包提供，也可以声明由 Lithe 在安装审查后下载和校验。
+1. 参照 [LLDB 调试插件](https://github.com/Lithe-IDEA/lithe-plugin-lldb) 起步。它没有后端，只用声明提供了语言、调试适配器、设置、工具定义和缺少命令时的安装方式，是可以照着改的完整插件。
+2. 修改 `plugin.json` 里的 ID 和名称，再按你要接入的工具改写其中的声明。ID 使用自己的反向域名，例如 `io.github.<你的用户名>.zig-support`，不要使用 `dev.lithe` 开头的命名空间。
+3. 在构建阶段准备插件包。插件要运行的程序可以随包提供，也可以使用用户机器上已有的命令；缺少的命令可以声明安装方式，用户确认后由 Lithe 安装。
 4. 用下面的本地试装流程安装插件，确认它能启动并提供功能。
 5. 发布前在自己的仓库发一个正式 Release，并在仓库根目录放 `lithe-plugin-index.json`，再按发布页走一遍真实安装。
 
@@ -88,6 +88,7 @@ https://raw.githubusercontent.com/Lithe-IDEA/Lithe-core-rust/main/shared/plugins
 
 ## 相关内容
 
+- [声明式插件](/docs/plugins-declarative/)
 - [安装和管理插件](/docs/plugins-manage/)
 - [发布到插件市场](/docs/plugins-publish/)
 - [日志与诊断](/docs/logs/)
