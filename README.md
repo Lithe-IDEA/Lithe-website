@@ -45,7 +45,7 @@ node build/serve.mjs                       # http://127.0.0.1:4173
 
 ## 部署
 
-推到 `main` 后由 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 构建并发布到 GitHub Pages；另外每 6 小时定时重建一次，新发布的版本和插件不用改本仓库也会上线。
+推到 `main` 后由 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 构建并发布到 Cloudflare Pages（项目 `lithe-idea-website`，绑定域名 `lithe.top`，需在仓库 Secrets 中配置 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`）；另外每 6 小时定时重建一次，新发布的版本和插件不用改本仓库也会上线。
 
 ## 许可证
 

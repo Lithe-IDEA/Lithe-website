@@ -1,6 +1,6 @@
-name: Pages
+name: Deploy to Cloudflare Pages
 
-# Builds lithe.top and publishes it to GitHub Pages.
+# Builds lithe.top and publishes it to Cloudflare Pages.
 # The build reads the latest stable Lithe release tag, the feature matrix on Lithe main,
 # Lithe Store main and the plugin API catalog at the Rust Core commit that tag pins
 # (scripts/export-local-sources.sh, the same script used for local previews), plus the
@@ -17,16 +17,14 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # A run that starts while another is publishing waits for it instead of cancelling it.
 concurrency:
-  group: pages
+  group: cloudflare-pages-production
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -61,24 +59,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node build/build.mjs
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Deploy to Cloudflare Pages
+        # Only main publishes; a manual run from another branch just checks that the site builds.
+        if: github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v4
         with:
-          path: dist
-
-  deploy:
-    needs: build
-    # Only main publishes; a manual run from another branch just checks that the site builds.
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=lithe-idea-website --branch=main
