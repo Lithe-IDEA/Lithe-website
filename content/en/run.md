@@ -3,9 +3,17 @@ title: Run configurations
 description: Run the current file or a saved configuration, and inspect its process output.
 ---
 
-In Lithe, a run configuration decides which program the **Run** button starts. Build plugins supply configurations, and Lithe can also run the current file when a build plugin finds a runnable entry point.
+In Lithe, a run configuration decides which program the **Run** button starts. Plugins decide what can run: language and build plugins tell Lithe which files can run directly as **Current File**, and supply the configuration types you can create in **Run/Debug Configurations**.
 
 The Run window keeps the process output together with its status and exit code. Run configurations use the same build plugins as builds and tests.
+
+## Before you start: install the plugin for your language
+
+Lithe has no built-in way to run any language. Before you run a program, install the plugin for its language or build tool: Python scripts need **Python Support**, Java programs need **Java Support**. Without one, **Run/Debug Configurations** has no configuration types to create, and running **Current File** reports that there is no runnable entry point.
+
+The plugin must also recognize the project's build system. Python Support, for example, needs one of `pyproject.toml`, `requirements.txt`, `setup.py`, `setup.cfg`, `environment.yml` or `environment.yaml` in the project. Without any of them, the **Build** tool window shows "No provider-backed build system was detected." and saved Python run configurations cannot start. Add one of these files, then click **Detect build systems again** in the **Build** tool window.
+
+After you open a project, Lithe recommends plugins based on the files in it. Click **View Plugins** in the **Recommended Plugins** notification to install them; see [Install and manage plugins](/docs/plugins-manage/) for every step.
 
 ## Run the current file or a saved configuration
 
@@ -14,7 +22,7 @@ The Run window keeps the process output together with its status and exit code. 
 3. Choose **Current File** or a saved configuration.
 4. Click **Run** (the green triangle) to the right of the run configuration button.
 
-Lithe opens the **Run** tool window and shows the process output. If the current file has no runnable entry point, the title bar tells you to open a file with one or choose a run configuration instead.
+Lithe opens the **Run** tool window and shows the process output. If the current file has no runnable entry point, Lithe shows a notification asking you to open a file with one or choose a run configuration from the run configuration menu.
 
 > [!NOTE]
 > Lithe has no default shortcut for **Run**. To use the keyboard, assign one in **Settings → Keymap**.
@@ -68,11 +76,14 @@ The **Run** tool window decodes ANSI colors in the program’s output. Web addre
 
 ### Run says the current file has no entry point
 
-The build plugin does not recognize the current file as an entry point. Open a file it can run, such as a class with a `main` method, or choose a saved configuration from the run configuration menu.
+Check these in order:
+
+1. Is the plugin for this language installed? For example, `.py` files need **Python Support**. Install it under **Settings → Plugins** and run again.
+2. Is the current file an entry point the plugin recognizes? Python Support runs plain `.py` scripts directly; Java needs a class with a `main` method. If it is not, open a file that is, or choose a saved configuration from the run configuration menu.
 
 ### A run configuration does not start
 
-Check that the build plugin providing the configuration is installed and enabled. In the **Build** tool window, click **Detect build systems again** and check whether the project is recognized.
+Check that the build plugin providing the configuration is installed and enabled. In the **Build** tool window, click **Detect build systems again** and check whether the project is recognized. If the **Build** tool window shows "No provider-backed build system was detected.", the project is missing the file the plugin uses to recognize it, such as `pyproject.toml` or `requirements.txt` for a Python project; see [Before you start](#before-you-start-install-the-plugin-for-your-language).
 
 ### The output contains garbled characters
 

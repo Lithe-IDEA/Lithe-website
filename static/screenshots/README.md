@@ -50,9 +50,19 @@
 | `docs-html-preview-html-zh.webp` | `zh/html-preview.md` | HTML 源码和预览并排 |
 | `docs-html-preview-markdown-zh.webp` | `zh/html-preview.md` | Markdown 源码和渲染页并排 |
 | `docs-run-config-menu-zh.webp` | `zh/run.md` | 标题栏的运行配置菜单 |
-| `docs-run-new-config-zh.webp` | `zh/run.md` | 空的“运行/调试配置”对话框 |
+| `docs-run-new-config-zh.webp` | `zh/run.md` | “运行/调试配置”对话框里新建的 Python 配置 |
+| `docs-run-output-zh.webp` | `zh/run.md` | 运行工具窗口里的程序输出 |
 | `docs-git-commit-zh.webp` | `zh/git-commit.md` | 提交工具窗口 |
 | `docs-git-diff-zh.webp` | `zh/git-diff.md` | 工作区与 HEAD 的并排 Diff |
 | `docs-git-history-log-zh.webp` | `zh/git-history.md` | Git 日志与提交详情 |
 | `docs-git-history-blame-zh.webp` | `zh/git-history.md` | “注释：文件”对话框 |
 | `docs-worktree-zh.webp` | `zh/worktree.md` | Git 工具窗口的工作树页签 |
+| `docs-settings-sidebar-zh.webp` | `zh/settings.md` | 设置窗口的侧栏分组 |
+| `docs-settings-search-zh.webp` | `zh/settings.md` | 搜索“字体”后的侧栏 |
+| `docs-plugins-trust-locations-zh.webp` | `zh/plugins-trust.md` | 设置里的可信位置页 |
+| `docs-keymap-search-zh.webp` | `zh/keymap.md` | 搜索“查找”后的快捷键页 |
+| `docs-plugins-marketplace-python-zh.webp` | `zh/plugins-manage.md` | 插件市场里的 Python Support |
+| `docs-plugins-install-review-zh.webp` | `zh/plugins-manage.md` | 安装前的“审查插件”对话框 |
+| `docs-plugins-installed-zh.webp` | `zh/plugins-manage.md` | “已安装”里的 Python Support |
+| `docs-plugins-recommend-zh.webp` | `zh/plugins-manage.md` | “推荐安装插件”通知 |
+| `docs-logs-filter-zh.webp` | `zh/logs.md` | 用 `level>=info` 筛选日志 |
