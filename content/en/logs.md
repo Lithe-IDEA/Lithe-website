@@ -8,7 +8,7 @@ The log window brings together records from Lithe, language services, plugins an
 ## Open the log window
 
 1. Open the gear menu at the top right of the window and choose **Logs and Diagnostics…**.
-2. You can also run **Show Logs** from the command palette.
+2. Or press <kbd>⌘⇧L</kbd> (<kbd>Ctrl+Shift+L</kbd> on Windows and Linux), or press <kbd>⌘⇧A</kbd> to open **Find Action** and run **Show Logs**.
 
 The window is titled **Logs** and opens on the current session.
 

@@ -19,6 +19,8 @@
   "deepLink": false,
   "community": {
     "qq": "https://qm.qq.com/cgi-bin/qm/qr?k=&group_code=163027877",
+    "qqGroup": "163027877",
+    "discussions": "https://github.com/1lck/Lithe-IDEA/discussions",
     "wechat": "https://gcnctzuuwe9u.feishu.cn/wiki/HJFbwZ0hZirAPnkWF3xcPWkCnid?from=from_copylink"
   },
   "install": {

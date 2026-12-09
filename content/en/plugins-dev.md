@@ -71,7 +71,7 @@ This path exercises index parsing, download, verification and installation revie
 
 Plugins run in separate processes, so start with the logs:
 
-1. Choose **Logs and Diagnostics…** from the gear menu at the top right of the window, or run **Show Logs** from the command palette.
+1. Choose **Logs and Diagnostics…** from the gear menu at the top right of the window, or press <kbd>⌘⇧L</kbd>.
 2. Filter by plugin or channel to find where startup or a request failed.
 3. Change the plugin, install it from disk again, and repeat the same action.
 

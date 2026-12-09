@@ -3,6 +3,8 @@
 // 引用、表格、分隔线、删除线和原样 HTML。输出一律经过 sanitizeHTML 的白名单过滤，
 // 因为插件 README 来自第三方仓库。
 
+import { highlight } from './highlight.mjs';
+
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 
@@ -335,7 +337,7 @@ function renderBlocks(blocks, ctx, tight = false) {
       case 'para':
         return tight ? renderInline(b.text, ctx) : `<p>${renderInline(b.text, ctx)}</p>`;
       case 'code':
-        return `<pre${b.lang ? ` data-lang="${esc(b.lang)}"` : ''}><code${b.lang ? ` class="language-${esc(b.lang)}"` : ''}>${esc(b.text)}</code></pre>`;
+        return `<pre${b.lang ? ` data-lang="${esc(b.lang)}"` : ''}><code${b.lang ? ` class="language-${esc(b.lang)}"` : ''}>${highlight(b.lang, b.text)}</code></pre>`;
       case 'hr':
         return '<hr>';
       case 'quote': {

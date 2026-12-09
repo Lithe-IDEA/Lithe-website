@@ -23,6 +23,10 @@ const UI = {
   navPlugins: { zh: '插件', en: 'Plugins' },
   navPerformance: { zh: '性能', en: 'Performance' },
   navReleases: { zh: '发布说明', en: 'Releases' },
+  navCommunity: { zh: '社区', en: 'Community' },
+  commGroups: { zh: '交流群', en: 'Chat groups' },
+  commContributors: { zh: '贡献者', en: 'Contributors' },
+  commSponsors: { zh: '赞助商', en: 'Sponsors' },
   download: { zh: '下载', en: 'Download' },
   search: { zh: '搜索', en: 'Search' },
   searchPlaceholder: { zh: '搜索文档、插件和操作…', en: 'Search docs, plugins and actions…' },
@@ -204,6 +208,13 @@ export function shortDate(lang, iso, withYear = false) {
 
 export function formatNumber(lang, n) {
   return Number(n).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US');
+}
+
+/** 紧凑写法：1234 → 1.2k，用于卡片角落的星数和下载量；完整数字放在 title 里。 */
+export function compactNumber(n) {
+  if (n < 1000) return String(n);
+  if (n < 1_000_000) return `${(n / 1000).toFixed(n < 10_000 ? 1 : 0).replace(/\.0$/, '')}k`;
+  return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
 }
 
 export function formatBytes(n) {

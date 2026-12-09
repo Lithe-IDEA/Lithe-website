@@ -11,7 +11,7 @@ Use any of these:
 
 1. Click **Settings…** in the title bar and choose **AI Management**.
 2. In the Agent window, click **More Actions** and choose **AI Management**.
-3. Open the command palette and run **AI Management**.
+3. Press <kbd>⌘⇧A</kbd> to open **Find Action** and run **AI Management**.
 
 ## Pages in the sidebar
 

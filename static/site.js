@@ -538,7 +538,9 @@
       const by =
         state.sort === 'name'
           ? (a, b) => a.dataset.name.localeCompare(b.dataset.name)
-          : (a, b) => b.dataset.date.localeCompare(a.dataset.date) || a.dataset.name.localeCompare(b.dataset.name);
+          : state.sort === 'dl'
+            ? (a, b) => Number(b.dataset.dl) - Number(a.dataset.dl) || a.dataset.name.localeCompare(b.dataset.name)
+            : (a, b) => b.dataset.date.localeCompare(a.dataset.date) || a.dataset.name.localeCompare(b.dataset.name);
       for (const c of cards.slice().sort(by)) grid.appendChild(c);
     };
     query?.addEventListener('input', () => {
@@ -817,6 +819,25 @@
     };
     aq.addEventListener('input', apply);
     status?.addEventListener('change', apply);
+  }
+
+  /* ---------- 贡献者筛选 ---------- */
+  const pq = $('#peopleQuery');
+  if (pq) {
+    const people = $$('#peopleGrid .person');
+    const count = $('#peopleCount');
+    const empty = $('#peopleEmpty');
+    pq.addEventListener('input', () => {
+      const q = pq.value.trim().toLowerCase().replace(/^@/, '');
+      let n = 0;
+      for (const p of people) {
+        const ok = !q || p.dataset.login.includes(q);
+        p.hidden = !ok;
+        if (ok) n++;
+      }
+      if (count?.dataset.fmt) count.textContent = fmt(count.dataset.fmt, { n });
+      if (empty) empty.hidden = n > 0;
+    });
   }
 
   /* ---------- 文档侧栏筛选 ---------- */

@@ -1,7 +1,9 @@
 // 构建期数据加载。所有内容都在构建时从固定来源读取，页面运行时不再请求 GitHub：
 //   - Lithe-IDEA 最新稳定版标签上的 README、发布说明、功能矩阵和图标（.sources/lithe）
 //   - Lithe-store main 上的插件索引和推荐规则（.sources/store）
-//   - GitHub API：发布日期与下载文件、插件 README 与更新说明、星数与贡献者
+//   - GitHub API：发布日期与下载文件、插件 README 与更新说明、插件星数与下载量、
+//     主仓库和 Core 仓库的星数、提交、已合并 PR 与贡献者
+//   - 官网仓库自己的 content/sponsors.json（赞助商）
 // 任何一个来源读取失败都让构建失败，不用旧数据或空数据顶替；只有“来源本身就缺”的情况
 // （某个版本没有 GitHub Release、插件仓库没有 README）记为警告，页面相应留空。
 
@@ -70,6 +72,8 @@ export function createGitHub({ cacheDir = null } = {}) {
           const link = res.headers.get('link') || '';
           const m = link.match(/<([^>]+)>;\s*rel="next"/);
           result.next = m ? m[1] : null;
+          const last = link.match(/<([^>]+)>;\s*rel="last"/);
+          result.lastPage = last ? Number(new URL(last[1]).searchParams.get('page')) || null : null;
         } else if (res.status !== 404) {
           const text = await res.text();
           throw new BuildError(`GitHub API ${res.status} ${full}: ${text.slice(0, 300)}`);
@@ -108,6 +112,40 @@ export function createGitHub({ cacheDir = null } = {}) {
         next = r.next;
       }
       return all;
+    },
+    /** 列表接口的总条数：每页 1 条时，Link 头里 rel="last" 的页码就是总数。 */
+    async count(url) {
+      const r = await request(url + (url.includes('?') ? '&' : '?') + 'per_page=1');
+      must(r.status === 200, `GitHub API 404 ${url}`);
+      return r.lastPage ?? r.body.length;
+    },
+    /** GraphQL 查询。没有令牌时 GitHub 不接受匿名 GraphQL，返回 null，由调用方决定怎样处理。 */
+    async graphql(query, variables = {}) {
+      if (!token) return null;
+      const key = crypto.createHash('sha256').update(JSON.stringify({ query, variables })).digest('hex').slice(0, 32);
+      const file = cacheDir ? path.join(cacheDir, `gql-${key}.json`) : null;
+      if (file && fs.existsSync(file)) return readJSON(file);
+      let lastError;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch('https://api.github.com/graphql', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'User-Agent': 'lithe-website-build', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ query, variables }),
+            signal: AbortSignal.timeout(30_000),
+          });
+          if (res.status >= 500) throw new Error(`HTTP ${res.status}`);
+          const body = await res.json();
+          if (!res.ok || body.errors) throw new BuildError(`GitHub GraphQL ${res.status}: ${JSON.stringify(body.errors || body).slice(0, 300)}`);
+          if (file) fs.writeFileSync(file, JSON.stringify(body.data));
+          return body.data;
+        } catch (error) {
+          if (error instanceof BuildError) throw error;
+          lastError = error;
+          await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+        }
+      }
+      throw new BuildError(`GitHub GraphQL 请求失败: ${lastError?.message}`);
     },
   };
 }
@@ -503,6 +541,27 @@ const releaseTagOf = (url) => {
   return m ? decodeURIComponent(m[1]) : null;
 };
 
+/**
+ * 插件累计下载量：同一仓库里属于这个插件的全部 Release 上、插件包资源的下载次数之和。
+ * 一个仓库发布多个插件时用标签前缀区分（如 codex-v1.2.0），前缀取自最新版本的标签；
+ * 插件包按索引里下载地址的扩展名认，校验文件等其它资源不算。
+ */
+function pluginDownloads(plugin, latestTag, releases) {
+  if (!latestTag) return null;
+  const prefix = latestTag.replace(/\d+\.\d+\.\d+.*$/, '');
+  const tagRe = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\d+\\.\\d+\\.\\d+`);
+  const exts = new Set(plugin.versions.flatMap((v) => (v.downloads || []).map((d) => (String(d.downloadURL).match(/(\.[a-z0-9]+)$/i) || [])[1]?.toLowerCase())).filter(Boolean));
+  let total = 0;
+  for (const [tag, rel] of releases) {
+    if (!tagRe.test(tag)) continue;
+    for (const a of rel.assets || []) {
+      const ext = (a.name.match(/(\.[a-z0-9]+)$/i) || [])[1]?.toLowerCase();
+      if (exts.has(ext)) total += a.download_count;
+    }
+  }
+  return total;
+}
+
 /** 仓库内相对路径改写为 GitHub 上固定提交的地址。 */
 function repoResolver({ owner, repo }, ref, baseDir) {
   const resolve = (href) => {
@@ -580,6 +639,12 @@ export async function loadStore(storeDir, gh) {
     }
     return repoReleases.get(key);
   };
+  const repoInfo = new Map();
+  const infoOf = async (repo) => {
+    const key = `${repo.owner}/${repo.repo}`.toLowerCase();
+    if (!repoInfo.has(key)) repoInfo.set(key, await gh.get(`/repos/${repo.owner}/${repo.repo}`));
+    return repoInfo.get(key);
+  };
 
   const plugins = [];
   for (const p of index.plugins) {
@@ -608,6 +673,7 @@ export async function loadStore(storeDir, gh) {
     must(versions.length, `插件 ${p.id} 没有版本`);
     const ref = pinnedRef(p, repo) || versions[0].tag;
     const readme = await loadReadme(gh, repo, ref, readmeDir(p, repo), p);
+    const info = await infoOf(repo);
     plugins.push({
       id: p.id,
       name: p.name,
@@ -623,6 +689,9 @@ export async function loadStore(storeDir, gh) {
       platforms: versions[0].platforms,
       versions,
       readme,
+      stars: info.stargazers_count,
+      owner: { login: info.owner.login, avatar: info.owner.avatar_url, url: info.owner.html_url },
+      downloads: pluginDownloads(p, versions[0].tag, releases),
     });
   }
 
@@ -646,12 +715,106 @@ export async function loadStore(storeDir, gh) {
 
 /* ------------------------------------------------------------------ 社区 */
 
-export async function loadCommunity(gh, repoFullName) {
-  const repo = await gh.get(`/repos/${repoFullName}`);
-  const contributors = (await gh.paginate(`/repos/${repoFullName}/contributors`))
-    .filter((c) => c.type === 'User' && !/\[bot\]$/i.test(c.login))
-    .map((c) => ({ login: c.login, avatar: c.avatar_url, url: c.html_url, contributions: c.contributions }));
-  return { stars: repo.stargazers_count, contributors };
+const MERGED_PRS = `query($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(states: MERGED, first: 100, after: $after) {
+      totalCount
+      pageInfo { hasNextPage endCursor }
+      nodes { author { __typename login avatarUrl url } }
+    }
+  }
+}`;
+
+const isBot = (type, login) => type === 'Bot' || /\[bot\]$/i.test(login);
+
+/**
+ * 社区数据：主仓库和 Core 仓库合起来算。
+ *   - 星数、默认分支提交数、已合并 PR 数按仓库相加；
+ *   - 贡献者按 GitHub 账号合并，提交数取贡献者接口（默认分支），已合并 PR 数取 GraphQL；
+ *   - 机器人账号不进名单，但仓库的已合并 PR 总数照实计入。
+ * 没有令牌时 GitHub 不允许匿名 GraphQL，PR 数记为 null，页面不显示，不估算。
+ */
+export async function loadCommunity(gh, repoNames) {
+  const people = new Map();
+  const person = (login, avatar, url) => {
+    const key = login.toLowerCase();
+    if (!people.has(key)) people.set(key, { login, avatar, url, commits: 0, prs: 0 });
+    return people.get(key);
+  };
+  const repos = [];
+  let prsKnown = true;
+  for (const full of repoNames) {
+    const [owner, name] = full.split('/');
+    const info = await gh.get(`/repos/${full}`);
+    const commits = await gh.count(`/repos/${full}/commits?sha=${encodeURIComponent(info.default_branch)}`);
+    for (const c of await gh.paginate(`/repos/${full}/contributors`)) {
+      if (isBot(c.type, c.login)) continue;
+      person(c.login, c.avatar_url, c.html_url).commits += c.contributions;
+    }
+    let mergedPRs = null;
+    let after = null;
+    for (;;) {
+      const data = await gh.graphql(MERGED_PRS, { owner, name, after });
+      if (!data) {
+        prsKnown = false;
+        warn(`没有 GitHub 令牌，无法统计 ${full} 的已合并 PR，页面不显示 PR 数`);
+        break;
+      }
+      const prs = data.repository.pullRequests;
+      mergedPRs = prs.totalCount;
+      for (const n of prs.nodes) {
+        if (!n.author || isBot(n.author.__typename, n.author.login)) continue;
+        person(n.author.login, n.author.avatarUrl, n.author.url).prs += 1;
+      }
+      if (!prs.pageInfo.hasNextPage) break;
+      after = prs.pageInfo.endCursor;
+    }
+    repos.push({ name: full, url: info.html_url, stars: info.stargazers_count, commits, mergedPRs });
+  }
+  const sum = (k) => repos.reduce((n, r) => n + r[k], 0);
+  const list = [...people.values()]
+    .map((p) => (prsKnown ? p : { ...p, prs: null }))
+    .sort((a, b) => (b.prs ?? 0) - (a.prs ?? 0) || b.commits - a.commits || a.login.localeCompare(b.login));
+  return {
+    repos,
+    stars: sum('stars'),
+    commits: sum('commits'),
+    mergedPRs: prsKnown ? sum('mergedPRs') : null,
+    people: list,
+  };
+}
+
+/* ------------------------------------------------------------------ 赞助商 */
+
+/**
+ * 赞助商只读官网仓库自己的 content/sponsors.json 和 static/sponsors/ 下的图片，
+ * 不解析主仓库 README。缺字段、缺图片都让构建失败。
+ */
+export function loadSponsors(root) {
+  const file = path.join(root, 'content/sponsors.json');
+  const data = readJSON(file);
+  const dir = path.join(root, 'static/sponsors');
+  const pair = (v, what) => must(v && typeof v.zh === 'string' && typeof v.en === 'string' && v.zh && v.en, `sponsors.json: ${what} 缺少中英文`);
+  const image = (f, what) => must(typeof f === 'string' && fs.existsSync(path.join(dir, f)), `sponsors.json: ${what} 的图片 static/sponsors/${f} 不存在`);
+  const ids = new Set();
+  for (const group of ['featured', 'sponsors', 'thanks']) {
+    must(Array.isArray(data[group]), `sponsors.json 缺少 ${group} 数组`);
+    for (const s of data[group]) {
+      must(s.id && !ids.has(s.id), `sponsors.json: id ${s.id} 为空或重复`);
+      ids.add(s.id);
+      pair(s.name, `${s.id}.name`);
+      pair(s.description, `${s.id}.description`);
+      must(/^https:\/\//.test(s.url || ''), `sponsors.json: ${s.id}.url 必须是 https 地址`);
+      if (group === 'sponsors') image(s.logo, s.id);
+      else {
+        pair(s.alt, `${s.id}.alt`);
+        image(s.image?.zh, `${s.id}.image.zh`);
+        image(s.image?.en, `${s.id}.image.en`);
+      }
+    }
+  }
+  must(/^(mailto:|https:\/\/)/.test(data.contact || ''), 'sponsors.json: contact 必须是 mailto: 或 https 地址');
+  return { contact: data.contact, featured: data.featured, sponsors: data.sponsors, thanks: data.thanks };
 }
 
 /* ------------------------------------------------------------------ 插件 API */
@@ -877,7 +1040,8 @@ export async function loadAll({ root, litheDir, storeDir, coreDir, cache }) {
   const matrix = loadMatrix(litheDir);
   const pluginAPI = loadPluginAPI(coreDir, litheDir);
   const store = await loadStore(storeDir, gh);
-  const community = await loadCommunity(gh, config.repos.lithe);
+  const community = await loadCommunity(gh, [config.repos.lithe, config.repos.core]);
+  const sponsors = loadSponsors(root);
 
-  return { config, source: { lithe: source, store: storeSource }, releases, downloads, benchmarks, matrix, pluginAPI, store, community };
+  return { config, source: { lithe: source, store: storeSource }, releases, downloads, benchmarks, matrix, pluginAPI, store, community, sponsors };
 }

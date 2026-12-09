@@ -55,6 +55,7 @@ const NAV = [
   { key: 'plugins', target: 'plugins/', label: 'navPlugins' },
   { key: 'performance', target: 'docs/performance/', label: 'navPerformance' },
   { key: 'releases', target: 'releases/', label: 'navReleases' },
+  { key: 'community', target: 'community/', label: 'navCommunity' },
 ];
 
 function nav(ctx, active) {
@@ -70,7 +71,7 @@ function nav(ctx, active) {
     </nav>
     <div class="nav-right">
       <button class="kbd-hint" type="button" data-palette aria-label="${esc(ui(lang, 'search'))}">${ui(lang, 'search')} <kbd data-mod>⌘</kbd><kbd>K</kbd></button>
-      <a class="pill stars" href="${repo}" target="_blank" rel="noopener" aria-label="${esc(ui(lang, 'stars'))}">${icon('github')}<b>${formatNumber(lang, data.community.stars)}</b></a>
+      <a class="pill stars" href="${repo}" target="_blank" rel="noopener" aria-label="${esc(ui(lang, 'stars'))}">${icon('github')}<b>${formatNumber(lang, data.community.repos[0].stars)}</b></a>
       <a class="lang-link" href="${ctx.url(ctx.target, other)}" hreflang="${HTML_LANG[other]}" lang="${HTML_LANG[other]}" data-lang-switch="${other}">${ui(lang, 'langSwitch')}</a>
       <a class="btn btn-primary btn-sm nav-dl" href="${ctx.url('')}#download">${ui(lang, 'download')}</a>
       <button class="menu-btn" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="${esc(ui(lang, 'menu'))}"><span></span><span></span></button>
@@ -112,6 +113,9 @@ function footer(ctx) {
     </div>
     <div>
       <h4>${ui(lang, 'footCommunity')}</h4>
+      <a href="${ctx.url('community/')}">${ui(lang, 'commGroups')}</a>
+      <a href="${ctx.url('contributors/')}">${ui(lang, 'commContributors')}</a>
+      <a href="${ctx.url('sponsors/')}">${ui(lang, 'commSponsors')}</a>
       ${ext(repo, 'GitHub')}
       ${ext(c.links.issues, ui(lang, 'footFeedback'))}
       ${ext(store, 'Lithe Store')}

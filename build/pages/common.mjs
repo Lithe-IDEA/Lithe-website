@@ -1,7 +1,8 @@
 // 多个页面共用的小部件：插件卡片、平台标记、发布列表、功能矩阵完成度条。
 
 import { esc } from '../markdown.mjs';
-import { CATEGORIES, PLATFORMS, OS_FAMILIES, MATRIX_STATUS_COLORS, tr, shortDate, matrixStatusLabel, matrixPresentStatuses, ui } from '../strings.mjs';
+import { CATEGORIES, PLATFORMS, OS_FAMILIES, MATRIX_STATUS_COLORS, tr, fmt, shortDate, matrixStatusLabel, matrixPresentStatuses, ui, formatNumber, compactNumber } from '../strings.mjs';
+import { icon } from '../layout.mjs';
 
 export const pluginPath = (p) => `plugins/${p.id}/`;
 
@@ -18,13 +19,38 @@ export function pluginIcon(p, cls = 'picon') {
   return `<div class="${cls}">${p.icon ? `<img src="${esc(p.icon)}" alt="" loading="lazy" decoding="async">` : ''}</div>`;
 }
 
+/** 作者标签：仓库所有者的头像加 Store 索引里写的作者名。 */
+export function authorChip(p, cls = 'author') {
+  const name = p.author || p.owner.login;
+  return `<span class="${cls}" title="${esc(name)}"><img src="${esc(avatarURL(p.owner.avatar, 32))}" alt="" width="16" height="16" loading="lazy" decoding="async"><span class="an">${esc(name)}</span></span>`;
+}
+
+/** GitHub 头像按显示尺寸的两倍取图。 */
+export function avatarURL(url, size) {
+  return `${url}${url.includes('?') ? '&' : '?'}s=${size}`;
+}
+
+/**
+ * 插件卡片。整张卡可点进详情页（标题链接铺满卡片）；右上角是单独可点的 GitHub 链接（仓库星数）
+ * 和累计下载量，完整数字放在 title 里。底部是作者标签和支持的平台。
+ */
 export function pluginCard(ctx, p) {
   const { lang } = ctx;
-  return `<a class="pcard" href="${ctx.url(pluginPath(p))}" data-plugin="${esc(p.id)}" data-cat="${p.category}" data-os="${[...osOf(p.platforms)].join(' ')}" data-date="${esc(p.latest.date || '')}" data-name="${esc(p.name.toLowerCase())}" data-search="${esc([p.name, p.id, p.author, ...p.tags, p.description.en, p.description.zh].join(' ').toLowerCase())}">
-  <div class="top">${pluginIcon(p)}<div><div class="nm">${esc(p.name)}</div><div class="meta">${tr(lang, CATEGORIES[p.category])} · v${esc(p.latest.version)}${p.latest.date ? ` · ${esc(p.latest.date)}` : ''}</div></div></div>
+  const L = (zh, en) => (lang === 'zh' ? zh : en);
+  const stars = fmt(L('{n} 颗星', '{n} stars'), { n: formatNumber(lang, p.stars) });
+  const dl = p.downloads == null ? '' : fmt(L('累计下载 {n} 次', '{n} downloads'), { n: formatNumber(lang, p.downloads) });
+  const meta = [tr(lang, CATEGORIES[p.category]), `v${esc(p.latest.version)}`, p.latest.date && esc(p.latest.date)].filter(Boolean);
+  return `<article class="pcard" data-plugin="${esc(p.id)}" data-cat="${p.category}" data-os="${[...osOf(p.platforms)].join(' ')}" data-date="${esc(p.latest.date || '')}" data-name="${esc(p.name.toLowerCase())}" data-dl="${p.downloads ?? 0}" data-search="${esc([p.name, p.id, p.author, p.owner.login, ...p.tags, p.description.en, p.description.zh].join(' ').toLowerCase())}">
+  <div class="top">${pluginIcon(p)}
+    <div class="pstats">
+      <a class="gh" href="${esc(p.repository)}" target="_blank" rel="noopener" title="${esc(`GitHub · ${stars}`)}" aria-label="${esc(`GitHub · ${stars}`)}">${icon('github')}<span aria-hidden="true">★ ${compactNumber(p.stars)}</span></a>
+      ${dl ? `<span class="dl" title="${esc(dl)}"><span class="sr">${esc(dl)}</span><span aria-hidden="true">↓ ${compactNumber(p.downloads)}</span></span>` : ''}
+    </div>
+  </div>
+  <div class="ttl"><a class="nm" href="${ctx.url(pluginPath(p))}">${esc(p.name)}</a><div class="meta">${meta.map((m) => `<span>${m}</span>`).join('')}</div></div>
   <div class="desc">${esc(p.description[lang])}</div>
-  <div class="foot">${platformMarks(p.platforms)}</div>
-</a>`;
+  <div class="foot">${authorChip(p)}${platformMarks(p.platforms)}</div>
+</article>`;
 }
 
 export function releaseRows(ctx, releases, n) {

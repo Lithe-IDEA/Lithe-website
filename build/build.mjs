@@ -20,6 +20,7 @@ import { loadDocs, renderDoc } from './pages/docs.mjs';
 import { renderAPI, apiTarget } from './pages/api.mjs';
 import { renderReleases, renderRelease, releaseMarkdown, releaseFeed } from './pages/releases.mjs';
 import { renderNotFound } from './pages/notfound.mjs';
+import { renderCommunity, renderContributors, renderSponsors } from './pages/community.mjs';
 import { pluginPath } from './pages/common.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -166,6 +167,16 @@ async function main() {
     const fctx = makeContext({ lang, target: 'releases/feed.xml', data, file: true });
     write(out, outputPath(lang, 'releases/feed.xml'), releaseFeed(fctx));
     search[lang].push({ k: 'doc', t: ui(lang, 'navReleases'), u: `${lang === 'zh' ? 'zh/' : ''}releases/`, d: tr(lang, { zh: '每个版本的新功能、改进和修复', en: 'What changed in every release' }), w: data.releases.slice(0, 10).map((r) => r.version).join(' ') });
+
+    // 社区：交流群、贡献者、赞助商
+    for (const [target, render, w] of [
+      ['community/', renderCommunity, `QQ WeChat Discussions Issues ${data.config.community.qqGroup}`],
+      ['contributors/', renderContributors, data.community.people.map((p) => p.login).join(' ')],
+      ['sponsors/', renderSponsors, [...data.sponsors.featured, ...data.sponsors.sponsors, ...data.sponsors.thanks].map((s) => s.name[lang]).join(' ')],
+    ]) {
+      const { ctx, result } = page(lang, target, render);
+      search[lang].push({ k: 'doc', t: result.title, u: ctx.url(target).slice(ctx.root.length), d: result.description, w });
+    }
 
     // 搜索面板按需加载；地址相对站点根目录，由 site.js 拼上当前页面的 data-root。
     write(out, `search-${lang}.json`, JSON.stringify(search[lang]));

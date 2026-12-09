@@ -3,7 +3,7 @@
 import { esc } from '../markdown.mjs';
 import { tr, fmt, CATEGORIES, CATEGORY_ORDER, PLATFORMS, OS_FAMILIES, formatNumber } from '../strings.mjs';
 import { jsonForScript } from '../layout.mjs';
-import { pluginCard, pluginIcon, pluginPath, platformName, copyButton, dateText } from './common.mjs';
+import { pluginCard, pluginIcon, pluginPath, platformName, copyButton, dateText, authorChip } from './common.mjs';
 
 // 和桌面端 plugin_recommendations.go 保持一致：扫描深度、条目上限、跳过的目录。
 export const SCANNER = {
@@ -96,7 +96,7 @@ export function renderPlugins(ctx) {
     <div class="filters">
       <label class="search"><span class="dim" aria-hidden="true">⌕</span><input id="pluginQuery" type="search" placeholder="${esc(L('搜索插件名、语言、工具…', 'Search by name, language or tool…'))}" aria-label="${esc(L('搜索插件', 'Search plugins'))}"></label>
       <div class="seg" id="platFilter" role="group" aria-label="${esc(L('平台', 'Platform'))}"><button type="button" class="on" data-os="" aria-pressed="true">${L('全部平台', 'All platforms')}</button>${OS_FAMILIES.map((o) => `<button type="button" data-os="${o.key}" aria-pressed="false">${o.label}</button>`).join('')}</div>
-      <div class="seg" id="sortFilter" role="group" aria-label="${esc(L('排序', 'Sort'))}"><button type="button" class="on" data-sort="date" aria-pressed="true">${L('最近更新', 'Recently updated')}</button><button type="button" data-sort="name" aria-pressed="false">${L('名称', 'Name')}</button></div>
+      <div class="seg" id="sortFilter" role="group" aria-label="${esc(L('排序', 'Sort'))}"><button type="button" class="on" data-sort="date" aria-pressed="true">${L('最近更新', 'Recently updated')}</button><button type="button" data-sort="dl" aria-pressed="false">${L('下载最多', 'Most downloaded')}</button><button type="button" data-sort="name" aria-pressed="false">${L('名称', 'Name')}</button></div>
     </div>
     <div class="tabs" id="catFilter">${catTabs}</div>
     <div class="pgrid" id="pluginGrid">${P.map((p) => pluginCard(ctx, p)).join('')}</div>
@@ -201,7 +201,9 @@ export function renderPlugin(ctx, p) {
           <dt>${L('版本', 'Version')}</dt><dd>v${esc(v.version)}</dd>
           ${v.date ? `<dt>${L('更新于', 'Updated')}</dt><dd>${esc(v.date)}</dd>` : ''}
           ${p.license ? `<dt>${L('许可证', 'License')}</dt><dd>${esc(p.license)}</dd>` : ''}
-          ${p.author ? `<dt>${L('作者', 'Author')}</dt><dd>${esc(p.author)}</dd>` : ''}
+          <dt>${L('作者', 'Author')}</dt><dd>${authorChip(p, 'author author-lg')}</dd>
+          <dt>${L('星数', 'Stars')}</dt><dd><a class="link-arrow" href="${esc(p.repository)}" target="_blank" rel="noopener">★ ${formatNumber(lang, p.stars)}</a></dd>
+          ${p.downloads == null ? '' : `<dt>${L('下载量', 'Downloads')}</dt><dd>${formatNumber(lang, p.downloads)}</dd>`}
           <dt>${L('插件 ID', 'Plugin ID')}</dt><dd><code class="wrap-any">${esc(p.id)}</code></dd>
           ${p.tags.length ? `<dt>${L('标签', 'Tags')}</dt><dd>${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ')}</dd>` : ''}
         </dl>

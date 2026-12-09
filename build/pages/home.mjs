@@ -3,7 +3,7 @@
 import { esc } from '../markdown.mjs';
 import { tr, fmt, formatNumber, shortDate, platformList } from '../strings.mjs';
 import { screenshot, jsonForScript } from '../layout.mjs';
-import { pluginCard, releaseRows, matrixBars, copyButton, pluginPath, dateText } from './common.mjs';
+import { pluginCard, releaseRows, matrixBars, copyButton, pluginPath, dateText, avatarURL } from './common.mjs';
 
 const RACE_MAX = 10;
 
@@ -268,19 +268,23 @@ export function renderHome(ctx) {
 </section>`;
 
   /* ---------------- community ---------------- */
-  const people = data.community.contributors;
+  // 和贡献者页同一份数据：主仓库加 Rust Core 两个仓库合计。
+  const cm = data.community;
+  const people = cm.people;
+  const personTip = (c) => [c.login, c.prs != null && fmt(L('{n} 个已合并 PR', '{n} merged PRs'), { n: num(c.prs) }), fmt(L('{n} 次 Commit', '{n} commits'), { n: num(c.commits) })].filter(Boolean).join(' · ');
   const community = `<section id="community">
   <div class="wrap">
     <div class="sec-head">
       <div class="eyebrow">${L('社区', 'Community')}</div>
-      <h2>${esc(fmt(L('{c} 位贡献者，{s} 颗星。', '{c} contributors, {s} stars.'), { c: num(people.length), s: num(data.community.stars) }))}</h2>
-      <p class="lead">${L('Lithe 在 GitHub 上开发。问题、需求和代码都欢迎。', 'Lithe is built in the open on GitHub. Issues, ideas and code are all welcome.')}</p>
+      <h2>${esc(fmt(L('{c} 位贡献者，{s} 颗星。', '{c} contributors, {s} stars.'), { c: num(people.length), s: num(cm.stars) }))}</h2>
+      <p class="lead">${L('Lithe 在 GitHub 上开发，主仓库和 Rust Core 都开源。问题、需求和代码都欢迎。', 'Lithe is built in the open on GitHub, both the main repository and the Rust Core. Issues, ideas and code are all welcome.')}</p>
     </div>
     <div class="avatars">${people
-      .map((c) => `<a href="${esc(c.url)}" target="_blank" rel="noopener" data-tip="${esc(`${c.login} · ${fmt(L('{n} 次提交', '{n} commits'), { n: num(c.contributions) })}`)}"><img src="${esc(c.avatar)}&s=88" alt="${esc(c.login)}" width="44" height="44" loading="lazy" decoding="async"></a>`)
+      .map((c) => `<a href="${esc(c.url)}" target="_blank" rel="noopener" data-tip="${esc(personTip(c))}"><img src="${esc(avatarURL(c.avatar, 88))}" alt="${esc(c.login)}" width="44" height="44" loading="lazy" decoding="async"></a>`)
       .join('')}</div>
     <div class="btn-row" style="margin-top:22px">
-      <a class="btn btn-ghost btn-sm" href="https://github.com/${cfg.repos.lithe}" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="${ctx.url('contributors/')}">${L('全部贡献者', 'All contributors')}</a>
+      <a class="btn btn-ghost btn-sm" href="${ctx.url('community/')}">${L('加入交流群', 'Join the community')}</a>
       <a class="btn btn-ghost btn-sm" href="${esc(cfg.links.issues)}" target="_blank" rel="noopener">${L('反馈问题', 'Report an issue')}</a>
       <a class="btn btn-ghost btn-sm" href="${ctx.url('docs/contribute/')}">${L('参与开发', 'Contribute')}</a>
     </div>
