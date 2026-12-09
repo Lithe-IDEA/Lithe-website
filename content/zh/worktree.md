@@ -12,6 +12,8 @@ Git 工作树是同一个仓库的另一个检出目录：每个工作树有自�
 
 列表显示仓库的每个工作树及其分支和状态。上方的搜索框可以按工作树名称或路径过滤，**刷新工作树** 重新读取列表。
 
+![Git 工具窗口的工作树页签：hello-lithe（main，有修改）和 hello-lithe-search（feature/search），右侧是所选工作树的概览](/static/screenshots/docs-worktree-zh.webp)
+
 ## 创建工作树
 
 1. 点击 **新建工作树**。

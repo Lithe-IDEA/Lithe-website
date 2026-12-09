@@ -19,6 +19,8 @@ Diff 视图把暂存区（Git 索引）与工作区文件并排或上下对照�
 
 结果：Diff 在编辑区打开，顶部显示两个版本和文件路径。
 
+![main.py 的并排 Diff：左边是 HEAD，右边是工作区，共 2 处差异](/static/screenshots/docs-git-diff-zh.webp)
+
 ## 浏览差异
 
 工具栏提供这些操作：
