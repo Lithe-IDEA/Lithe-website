@@ -1,0 +1,37 @@
+{
+  "baseURL": "https://lithe.top",
+  "repos": {
+    "lithe": "1lck/Lithe-IDEA",
+    "store": "Lithe-IDEA/Lithe-store",
+    "website": "Lithe-IDEA/Lithe-website",
+    "core": "Lithe-IDEA/Lithe-core-rust"
+  },
+  "featuredPlugins": [
+    "io.github.lithe-idea.codex",
+    "io.github.lithe-idea.claude-code",
+    "io.github.lithe-idea.java-support",
+    "io.github.lithe-idea.go-support",
+    "io.github.lithe-idea.python-support",
+    "io.github.lithe-idea.rust-support",
+    "io.github.lithe-idea.maven-build",
+    "io.github.lithe-idea.lldb-debug"
+  ],
+  "deepLink": false,
+  "community": {
+    "qq": "https://qm.qq.com/cgi-bin/qm/qr?k=&group_code=163027877",
+    "qqGroup": "163027877",
+    "discussions": "https://github.com/1lck/Lithe-IDEA/discussions",
+    "wechat": "https://gcnctzuuwe9u.feishu.cn/wiki/HJFbwZ0hZirAPnkWF3xcPWkCnid?from=from_copylink"
+  },
+  "install": {
+    "homebrew": "brew tap lithe-idea/lithe https://github.com/1lck/Lithe-IDEA.git && brew install --cask lithe-idea/lithe/lithe",
+    "linux": "curl -fsSL https://raw.githubusercontent.com/1lck/Lithe-IDEA/main/scripts/install/linux.sh | sh",
+    "linuxUninstall": "curl -fsSL https://raw.githubusercontent.com/1lck/Lithe-IDEA/main/scripts/install/linux.sh | sh -s -- uninstall"
+  },
+  "links": {
+    "pluginGuide": "https://github.com/Lithe-IDEA/Lithe-core-rust/tree/main/shared/plugins",
+    "storePublishing": "https://github.com/Lithe-IDEA/Lithe-store/blob/main/docs/publishing.md",
+    "issues": "https://github.com/1lck/Lithe-IDEA/issues/new/choose"
+  },
+  "cadenceSince": "0.7.0"
+}

@@ -1,0 +1,125 @@
+{
+  "$comment": "官网赞助商页的唯一来源。图片放在 static/sponsors/，这里写文件名。description 支持 **加粗** 和 [文字](链接)。赞助商有变动时改这里和图片，不要从主仓库 README 解析。",
+  "contact": "mailto:2188718831@qq.com",
+  "featured": [
+    {
+      "id": "fastai",
+      "name": { "zh": "FastAI", "en": "FastAI" },
+      "url": "https://www.fastaitoken.com/",
+      "image": { "zh": "fastai-qrcode.webp", "en": "fastai-qrcode.webp" },
+      "alt": { "zh": "FastAI Token 交流群二维码", "en": "FastAI Token community chat group QR code" },
+      "description": {
+        "zh": "FastAI 提供多款主流大模型的便捷中转服务，让开发者可以更轻松地把 AI 能力接入日常开发流程。其支持也帮助 Lithe 持续完善 AI 辅助体验。感谢 FastAI 对本项目的支持！欢迎扫码加入 FastAI Token 交流群②（群号：1073874006）。",
+        "en": "FastAI provides convenient relay access to a range of leading large language models, making it easier to connect AI capabilities to everyday development workflows. Its support helps Lithe continue improving its AI-assisted experience. Thank you to FastAI for supporting this project! Scan the QR code above to join the FastAI Token community chat group #2 (group ID: 1073874006)."
+      }
+    },
+    {
+      "id": "patewayai",
+      "name": { "zh": "PatewayAI", "en": "PatewayAI" },
+      "url": "https://pateway.ai/?ch=68i69k",
+      "image": { "zh": "patewayai-banner-zh-CN.webp", "en": "patewayai-banner-en.webp" },
+      "alt": { "zh": "PatewayAI", "en": "PatewayAI" },
+      "description": {
+        "zh": "感谢 PatewayAI 对本项目的赞助！PatewayAI 专注于官方高质量模型 API 中继，完整支持 Claude、GPT 系列以及各类国内主流模型，并提供透明计费与企业级服务。经济模式低至 0.5 折！[通过此链接注册可获试用额度](https://pateway.ai/?ch=68i69k)，还可参与不定时活动领取免费额度，双向推荐奖励最高达 150 美元。",
+        "en": "Special thanks to PatewayAI for sponsoring this project! PatewayAI focuses on premium official-source API relay, supporting Claude, GPT, and leading Chinese models with transparent billing and enterprise-level services. Economy mode rates are as low as 5% of official pricing. [Sign up for trial credits](https://pateway.ai/?ch=68i69k), earn free credits in periodic campaigns, and receive mutual referral bonuses of up to $150 USD."
+      }
+    }
+  ],
+  "sponsors": [
+    {
+      "id": "timicc",
+      "name": { "zh": "TIMI CC", "en": "TIMI CC" },
+      "url": "https://timicc.com",
+      "logo": "timicc.webp",
+      "description": {
+        "zh": "TIMI CC 是企业级 AI 中继平台，专注于稳定性与优质服务，为 Claude Code、Codex 等主流 AI 编程工具提供快速、稳定、高质量的模型接入服务。",
+        "en": "TIMI CC is an enterprise AI relay platform focused on stability and service quality, providing fast, reliable model access for leading AI coding tools such as Claude Code and Codex."
+      }
+    },
+    {
+      "id": "deepsider",
+      "name": { "zh": "DeepSider API", "en": "DeepSider API" },
+      "url": "https://www.deepsiderapi.com/?utm_source=lithe",
+      "logo": "deepsider-api.jpg",
+      "wide": true,
+      "description": {
+        "zh": "DeepSider API 一站式接入 GPT、Claude、Gemini、DeepSeek 等全球主流模型。采用大厂官方渠道，非号池、非逆向。调用价格低至官方定价 2.9 折。支持实时用量监控，消费透明、用量清晰，助你以更低成本轻松调用 AI。",
+        "en": "DeepSider API is a unified LLM API gateway for GPT, Claude, Gemini, DeepSeek, and more. Official provider channels, no shared account pools or reverse-engineered APIs. Rates start at 29% of official pricing, with real-time usage tracking and transparent billing."
+      }
+    },
+    {
+      "id": "zeus",
+      "name": { "zh": "Zeus 宙斯中转站", "en": "Zeus" },
+      "url": "https://zeusnorun.com/register?ref=AZD4UMG9",
+      "logo": "zeus.webp",
+      "description": {
+        "zh": "Zeus 宙斯中转站提供 GPT、Claude、Grok 及 GPT Image 中转服务，最低 0.08 倍率，支持开票与对公付款，全站 GPT 模型开启免费 Fast！",
+        "en": "Zeus provides GPT, Claude, Grok, and GPT Image relay access at rates as low as 0.08×, with invoicing, corporate payment support, and free Fast mode enabled across all GPT models!"
+      }
+    },
+    {
+      "id": "clidex",
+      "name": { "zh": "Clidex", "en": "Clidex" },
+      "url": "https://dash.clidex.dev",
+      "logo": "clidex.svg",
+      "description": {
+        "zh": "Clidex 提供 AI 基础设施和原生 AI 命令行工具 API 接入，价格低至官方 API 的 0.08 折。感谢 Clidex 对 Lithe 的支持！",
+        "en": "Clidex provides AI infrastructure and API access for native AI command-line tools at just 0.8% of official pricing. Thank you to Clidex for supporting Lithe!"
+      }
+    },
+    {
+      "id": "atlas-cloud",
+      "name": { "zh": "Atlas Cloud", "en": "Atlas Cloud" },
+      "url": "https://www.atlascloud.ai/zh",
+      "logo": "atlas-cloud.png",
+      "wide": true,
+      "description": {
+        "zh": "Atlas Cloud 提供 **400 多种模型**的 AI 中转服务，开发者可以在同一平台探索和比较模型。感谢 Atlas Cloud 对 Lithe 的支持！",
+        "en": "Atlas Cloud provides AI model relay services with access to **over 400 models**, giving developers more options through one platform. Thank you to Atlas Cloud for supporting Lithe!"
+      }
+    },
+    {
+      "id": "compshare",
+      "name": { "zh": "优云智算 Compshare", "en": "优云智算 Compshare" },
+      "url": "https://www.compshare.cn?ytag=GPU_YY_YX_git_litheidea",
+      "logo": "compshare.webp",
+      "description": {
+        "zh": "UCloud 旗下 AI 云平台，提供 GPU 算力及包月、按次的国模 Coding Plan，支持 Claude Code、Codex 和 API 接入。H3 视频生成套餐低至 0.08 元/秒，支持 2K 分辨率及最长 30 秒视频；支持企业高并发、7×24 技术支持和自助开票。",
+        "en": "UCloud’s AI cloud platform provides GPU computing and monthly or pay-per-use Coding Plans for Chinese AI models, with Claude Code, Codex, and API access. Its H3 video generation plans support up to 2K resolution and 30-second videos, starting at ¥0.08 per second. Enterprise concurrency, 24/7 technical support, and self-service invoicing are available."
+      }
+    },
+    {
+      "id": "codez",
+      "name": { "zh": "CodeZ", "en": "CodeZ" },
+      "url": "https://codezsy.com/register?aff=fDyA",
+      "logo": "codez.webp",
+      "description": {
+        "zh": "CodeZ 专注于 GPT 系列模型的稳定中转，为开发者集成模型 API 提供直接选择。感谢 CodeZ 对 Lithe 的支持！",
+        "en": "CodeZ provides stable relay access to GPT-family models for integrating model APIs into tools and projects. Thank you to CodeZ for supporting Lithe!"
+      }
+    },
+    {
+      "id": "qiniu",
+      "name": { "zh": "七牛云", "en": "Qiniu Cloud" },
+      "url": "https://www.qiniu.com/",
+      "logo": "qiniu-light.png",
+      "description": {
+        "zh": "七牛云作为一站式中立音视频云与 AI 服务商，提供对象存储、CDN 加速、云服务器及 AI 大模型推理等基础设施支持，并通过「[AI 开源项目扶持计划](https://www.qiniu.com/ai-open-source-support)」赞助 Lithe 项目的持续迭代与国内分发。感谢七牛云对 Lithe 的支持！",
+        "en": "Qiniu Cloud is a one-stop neutral audio/video cloud and AI infrastructure provider offering object storage, CDN acceleration, cloud servers, and LLM inference services, supporting Lithe’s continuous development and distribution in China through its [AI Open Source Support Program](https://www.qiniu.com/ai-open-source-support). Thank you to Qiniu Cloud for supporting Lithe!"
+      }
+    }
+  ],
+  "thanks": [
+    {
+      "id": "linux-do",
+      "name": { "zh": "LINUX DO", "en": "LINUX DO" },
+      "url": "https://linux.do/",
+      "image": { "zh": "linux-do.webp", "en": "linux-do.webp" },
+      "alt": { "zh": "LINUX DO", "en": "LINUX DO" },
+      "description": {
+        "zh": "关于 AI 的一切，欢迎前往 LINUX DO！祝社区越来越好～",
+        "en": "For all things AI, head to LINUX DO. Wishing the community ever greater success."
+      }
+    }
+  ]
+}
