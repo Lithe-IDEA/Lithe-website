@@ -39,10 +39,14 @@ Line history uses the editor’s current text, so unsaved edits are included. Cl
 
 ## View blame
 
-1. Right-click a file in the project tree.
-2. Choose **Git → Annotate with Git Blame**.
+In the editor:
 
-The editor shows the author, time, and commit subject at the end of each line. Choose **Close Annotations** to hide them again.
+1. Right-click the editor text and choose **Git → Annotate with Git Blame**.
+2. Or right-click the line-number gutter and choose **Annotate with Git Blame** directly.
+
+Result: a column appears beside the line numbers. Lines from the same commit form one block showing the modification date and author, newer blocks are tinted warm and older ones fade toward gray. Hover a block to preview the commit; click it to jump to that commit in **Git Log**. Right-click the column for **Show in Git Log** or **Close Annotations**; the editor’s context menu item also changes to **Close Annotations**.
+
+Without opening the file: right-click it in the project tree or the Commit tool window and choose **Git → Annotate with Git Blame** (in the Commit tool window the item is **Annotate with Git Blame** directly). The **Annotations: _file path_** dialog lists the commit hash, author, and date of every line.
 
 Inline blame is off by default. To show it for the caret line automatically, open **Settings → Version Control → Git** and enable **Show Inline Git Blame**. Lithe reads Git only when you save the file or HEAD moves, and keeps the previous annotation until then.
 

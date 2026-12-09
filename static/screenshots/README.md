@@ -40,3 +40,19 @@
 | --- | --- | --- |
 | `docs-logs-menu-zh.webp` | `zh/logs.md` | 齿轮菜单里的“日志与诊断…” |
 | `docs-search-zh.webp` | `zh/search.md` | 搜索工具窗口按文件分组的结果 |
+| `docs-search-everywhere-zh.webp` | `zh/search.md` | 全局搜索的“全部”页签 |
+| `docs-first-project-trust-zh.webp` | `zh/first-project.md` | 打开项目时的信任提示 |
+| `docs-first-project-workbench-zh.webp` | `zh/first-project.md` | 打开项目后的工作台 |
+| `docs-editor-find-replace-zh.webp` | `zh/editor.md` | 编辑器顶部的查找替换栏 |
+| `docs-terminal-zh.webp` | `zh/terminal.md` | 底部的终端工具窗口 |
+| `docs-local-history-file-zh.webp` | `zh/local-history.md` | 文件的本地历史记录对话框 |
+| `docs-project-tree-new-zh.webp` | `zh/project-tree.md` | 右键目录后的“新增”子菜单 |
+| `docs-html-preview-html-zh.webp` | `zh/html-preview.md` | HTML 源码和预览并排 |
+| `docs-html-preview-markdown-zh.webp` | `zh/html-preview.md` | Markdown 源码和渲染页并排 |
+| `docs-run-config-menu-zh.webp` | `zh/run.md` | 标题栏的运行配置菜单 |
+| `docs-run-new-config-zh.webp` | `zh/run.md` | 空的“运行/调试配置”对话框 |
+| `docs-git-commit-zh.webp` | `zh/git-commit.md` | 提交工具窗口 |
+| `docs-git-diff-zh.webp` | `zh/git-diff.md` | 工作区与 HEAD 的并排 Diff |
+| `docs-git-history-log-zh.webp` | `zh/git-history.md` | Git 日志与提交详情 |
+| `docs-git-history-blame-zh.webp` | `zh/git-history.md` | “注释：文件”对话框 |
+| `docs-worktree-zh.webp` | `zh/worktree.md` | Git 工具窗口的工作树页签 |

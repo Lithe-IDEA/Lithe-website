@@ -31,6 +31,8 @@ description: 在 Lithe 编辑器里完成多光标、查找替换、导航和外
 4. 用 **上一个匹配** 和 **下一个匹配** 在结果间移动。
 5. 替换时选择 **替换当前**，或选择 **全部替换** 一次替换所有匹配。
 
+![编辑器顶部的查找替换栏：查找 name，替换为 who](/static/screenshots/docs-editor-find-replace-zh.webp)
+
 大文件里 **全部替换** 会被禁用，只能逐项替换。详见[大文件](/docs/large-files/)。
 
 ## 跳转到行、后退和前进

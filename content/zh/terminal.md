@@ -9,6 +9,8 @@ description: 在 Lithe 中打开终端、管理会话、配置 Shell 和复制�
 
 点击窗口底部活动栏中的 **终端**。
 
+![底部的终端工具窗口，运行 git log --oneline --graph](/static/screenshots/docs-terminal-zh.webp)
+
 ## 新建终端
 
 1. 在终端工具窗口点击 **新建终端**，或点击标签栏中的 `+`。

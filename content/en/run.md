@@ -10,9 +10,9 @@ The Run window keeps the process output together with its status and exit code. 
 ## Run the current file or a saved configuration
 
 1. Open the file you want to run, or select a project that a build plugin recognizes.
-2. Open the run configuration menu in the title bar. **Current File** is at the top, followed by the **Run configurations** list.
+2. Click the run configuration button on the right of the title bar to open its menu. The button shows the selected configuration, for example **Current File**. **Current File** is at the top of the menu, followed by the **Run configurations** list.
 3. Choose **Current File** or a saved configuration.
-4. Click **Run**.
+4. Click **Run** (the green triangle) to the right of the run configuration button.
 
 Lithe opens the **Run** tool window and shows the process output. If the current file has no runnable entry point, the title bar tells you to open a file with one or choose a run configuration instead.
 
