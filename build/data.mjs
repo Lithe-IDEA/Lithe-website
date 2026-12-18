@@ -836,15 +836,17 @@ export const API_STATUSES = [
   { key: 'planned', zh: '未做', en: 'Not started' },
 ];
 
-// API 实施计划第 3 节的分组标题只有中文。计划文档改了标题时构建失败，提醒在这里补英文。
-const API_GROUP_EN = {
-  '激活、命令与事件': 'Activation, commands, and events',
-  '工作区、文件、搜索与文档': 'Workspace, files, search, and documents',
-  '原生 UI、网页与浏览器': 'Native UI, web pages, and browser',
-  '配置、状态、工具与语言能力': 'Settings, state, tools, and language features',
-  '领域工作流与可选扩展': 'Domain workflows and optional extensions',
-  '通用配套能力': 'Common supporting services',
-};
+// 插件 API 列表页的展示分组。上游 desktop-v0.8.36 起，macos-plugin-api-plan.md 只保留
+// API-01–45 的编号与领域索引，不再有原来的六组任务清单；分组由官网自己维护，
+// 编号、名称和状态仍从 Core 的插件 API 总表读取。
+const API_GROUPS = [
+  { key: '3.1', title: { zh: '激活、命令与事件', en: 'Activation, commands, and events' }, ids: ['API-01', 'API-02', 'API-03', 'API-04', 'API-41'] },
+  { key: '3.2', title: { zh: '工作区、文件、搜索与文档', en: 'Workspace, files, search, and documents' }, ids: ['API-05', 'API-06', 'API-07', 'API-08', 'API-09', 'API-10', 'API-11', 'API-12', 'API-40', 'API-43'] },
+  { key: '3.3', title: { zh: '原生 UI、网页与浏览器', en: 'Native UI, web pages, and browser' }, ids: ['API-13', 'API-14', 'API-15', 'API-16', 'API-17', 'API-18'] },
+  { key: '3.4', title: { zh: '配置、状态、工具与语言能力', en: 'Settings, state, tools, and language features' }, ids: ['API-19', 'API-20', 'API-21', 'API-22', 'API-23', 'API-24', 'API-25', 'API-26', 'API-27', 'API-28'] },
+  { key: '3.5', title: { zh: '领域工作流与可选扩展', en: 'Domain workflows and optional extensions' }, ids: ['API-29', 'API-30', 'API-31', 'API-32', 'API-33', 'API-34', 'API-35', 'API-36', 'API-42', 'API-44', 'API-45'] },
+  { key: '3.6', title: { zh: '通用配套能力', en: 'Common supporting services' }, ids: ['API-37', 'API-38', 'API-39'] },
+];
 
 const API_TOTAL = 45;
 
@@ -921,25 +923,6 @@ function catalogHalf(lines, lang) {
   };
 }
 
-/** API 实施计划第 3 节：每个三级标题是一组，下面表格里的 API-NN 属于这一组。 */
-function apiGroups(plan) {
-  const lines = plan.split('\n');
-  const start = lines.findIndex((l) => /^## 3\.\s/.test(l));
-  must(start >= 0, 'API 实施计划里找不到第 3 节（API 任务清单）');
-  const groups = [];
-  for (let i = start + 1; i < lines.length && !/^## /.test(lines[i]); i++) {
-    const h = lines[i].match(/^### 3\.(\d+)\s+(.+?)\s*$/);
-    if (h) {
-      must(API_GROUP_EN[h[2]], `API 实施计划的分组“${h[2]}”没有英文标题，请在 build/data.mjs 的 API_GROUP_EN 里补上`);
-      groups.push({ key: `3.${h[1]}`, title: { zh: h[2], en: API_GROUP_EN[h[2]] }, ids: [] });
-      continue;
-    }
-    const r = lines[i].match(/^\|\s*API-(\d+)\b/);
-    if (r && groups.length) groups.at(-1).ids.push(`API-${r[1].padStart(2, '0')}`);
-  }
-  return groups;
-}
-
 /** 按 id（方法名、通知名或 API 编号）把两种语言的行配对；只在一边出现的行记警告，用另一边的文字。 */
 function pairRows(zh, en, key, what) {
   const enBy = new Map(en.map((r) => [key(r), r]));
@@ -954,13 +937,12 @@ function pairRows(zh, en, key, what) {
 
 /**
  * 插件 API-01–45：编号、名称、状态和说明来自 Core 的插件 API 总表（这个版本固定的 Core 提交），
- * 分组来自 API 实施计划第 3 节。45 个编号必须在两处都恰好出现一次。
+ * 分组来自官网的 API_GROUPS。45 个编号必须在总表和分组里都恰好出现一次。
  */
-export function loadPluginAPI(coreDir, litheDir) {
+export function loadPluginAPI(coreDir) {
   const coreSource = readJSON(path.join(coreDir, '.source.json'));
   must(/^[0-9a-f]{40}$/.test(coreSource.commit || ''), '.sources/core/.source.json 缺少 Core 提交');
   const catalog = fs.readFileSync(path.join(coreDir, 'shared/plugins/reference/api-catalog.md'), 'utf8').split('\n');
-  const plan = fs.readFileSync(path.join(litheDir, 'docs/development/macos-plugin-api-plan.md'), 'utf8');
   const half = { zh: catalogHalf(catalog, 'zh'), en: catalogHalf(catalog, 'en') };
 
   const rows = (lang) => [...half[lang].usable.map((r) => ({ ...r, planned: false })), ...half[lang].planned.map((r) => ({ ...r, planned: true }))];
@@ -1001,17 +983,17 @@ export function loadPluginAPI(coreDir, litheDir) {
   attach((l) => half[l].methods, 'methods', '宿主方法');
   attach((l) => half[l].notifications, 'notifications', '宿主通知');
 
-  const groups = apiGroups(plan);
+  const groups = API_GROUPS.map((g) => ({ ...g, ids: [...g.ids] }));
   const grouped = new Set();
   for (const g of groups) {
     for (const id of g.ids) {
-      must(byID.has(id), `API 实施计划第 3 节的 ${id} 不在插件 API 总表里`);
-      must(!grouped.has(id), `API 实施计划第 3 节里 ${id} 出现了两次`);
+      must(byID.has(id), `插件 API 分组“${g.title.zh}”里的 ${id} 不在总表里`);
+      must(!grouped.has(id), `插件 API 分组里 ${id} 出现了两次`);
       grouped.add(id);
       byID.get(id).group = g.key;
     }
   }
-  for (const id of byID.keys()) must(grouped.has(id), `${id} 不在 API 实施计划第 3 节的任何分组里`);
+  for (const id of byID.keys()) must(grouped.has(id), `${id} 不在插件 API 分组的任何一组里`);
 
   const apis = groups.flatMap((g) => g.ids.map((id) => byID.get(id)));
   // 限制表的两种语言没有共同的键，按行号配对。
@@ -1045,7 +1027,7 @@ export async function loadAll({ root, litheDir, matrixDir, storeDir, coreDir, ca
   const downloads = loadDownloads(source.tag, ghReleases);
   const benchmarks = loadBenchmarks(readme);
   const matrix = loadMatrix(matrixDir);
-  const pluginAPI = loadPluginAPI(coreDir, litheDir);
+  const pluginAPI = loadPluginAPI(coreDir);
   const store = await loadStore(storeDir, gh);
   const community = await loadCommunity(gh, [config.repos.lithe, config.repos.core]);
   const sponsors = loadSponsors(root);

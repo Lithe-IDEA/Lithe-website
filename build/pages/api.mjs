@@ -1,5 +1,5 @@
 // 插件 API-01–45。文档页“插件 API”里放三个生成块（状态说明、分组列表、上限），每个 API 另有一页详情，
-// 地址是 docs/plugin-api/api-NN/。数据来自 data.pluginAPI（插件 API 总表 + API 实施计划的分组）。
+// 地址是 docs/plugin-api/api-NN/。数据来自 data.pluginAPI（Core 的插件 API 总表 + 官网分组）。
 // 总表单元格里的 Markdown 原样渲染，相对链接换成这个版本固定的提交上的 GitHub 地址，所以链接永远指向
 // 和当前发布版本一致的契约文字。
 

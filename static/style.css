@@ -119,7 +119,7 @@ h3{font-size:19px;margin:0 0 6px;font-weight:650}
 .agent-chip{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;background:var(--bg2)}
 .agent-chip img{width:18px;height:18px;border-radius:4px;background:#fff;padding:2px}
 .shot{border-radius:14px;border:1px solid var(--line2);overflow:hidden;background:#fff;box-shadow:0 40px 100px -40px rgba(0,0,0,.7)}
-.shot img{width:100%}
+.shot img{width:100%;height:auto}
 .shot.ph{background:var(--panel);aspect-ratio:16/10;display:flex;flex-direction:column}
 .ph-bar{height:28px;display:flex;gap:7px;align-items:center;padding:0 12px;border-bottom:1px solid var(--line)}
 .ph-bar i{width:11px;height:11px;border-radius:50%;background:var(--line2)}

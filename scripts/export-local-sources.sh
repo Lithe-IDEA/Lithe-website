@@ -16,7 +16,6 @@ lithe_paths=(
   README.md
   docs/releases
   desktop/assets/icon.png
-  docs/development/macos-plugin-api-plan.md
   scripts/desktop/build-desktop-core.sh
 )
 
