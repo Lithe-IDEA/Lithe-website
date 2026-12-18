@@ -6,7 +6,7 @@
 
 - **只截新版界面。** 主仓库 `docs/assets` 和旧 README 里的图是测试遗留或旧界面，不要拿来用。
 - **比例 16:10**，和标准 Mac 窗口一致。导出为 **1600 × 1000** 像素的 PNG 或 WebP。
-- **在 macOS 上截真实的 Lithe 窗口**，不要用无头浏览器或模拟出来的界面：
+- **优先在 macOS 上截真实的 Lithe 窗口**；没有真实窗口时，可以用无头浏览器按 16:10 模拟深色界面，文字和文档保持一致：
   1. 把 Lithe 窗口调成 1440 × 900 点（Retina 屏上是 2880 × 1800 像素）：
      `osascript -e 'tell application "System Events" to tell process "Lithe" to set size of window 1 to {1440, 900}'`
      （终端需要在“系统设置 → 隐私与安全性 → 辅助功能”里获得授权）。
