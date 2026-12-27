@@ -5,6 +5,8 @@ description: Open Settings, find the right page, search it, and understand where
 
 The Settings window manages appearance, language, network, version control, build tools, plugins, and AI. Tool pages read the tool’s own configuration source and keep edits as a draft until you save or apply them; Lithe’s own interface preferences take effect as described on their page.
 
+For Java projects, see how to [change the JDK](/docs/java-jdk/), [configure Maven](/docs/java-maven/) or [set Gradle User Home](/docs/java-gradle/).
+
 ## Open Settings
 
 Use any of these:

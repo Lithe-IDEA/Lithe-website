@@ -145,7 +145,7 @@ async function main() {
         llms[lang].docs.push({ title: d.title[lang], url: ctx.abs(`${target}index.md`), description: d.description[lang] });
         llms[lang].full.push(result.md);
       }
-      search[lang].push({ k: 'doc', t: d.title[lang], u: ctx.url(target).slice(ctx.root.length), d: d.description[lang] || tr(lang, d.group.title), w: result.text.slice(0, 1200) });
+      search[lang].push({ k: 'doc', t: d.title[lang], u: ctx.url(target).slice(ctx.root.length), d: d.description[lang] || tr(lang, d.group.title), w: result.searchText });
     }
 
     // 插件 API：每个 API 一页详情，挂在文档“插件 API”下面

@@ -7,6 +7,8 @@ Build plugins provide Lithe’s builds and tests. A plugin declares how to recog
 
 When a workspace has no usable build system, the Build window lists no project tasks and the Tests window explains that no build system declares tests.
 
+For a Java project, follow the [Maven](/docs/java-maven/) or [Gradle](/docs/java-gradle/) guide from import through the first successful build.
+
 ## Before you begin
 
 Install and enable a plugin that supports your project’s build tool. A build system appears only when its plugin can recognize files in the workspace.

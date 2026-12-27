@@ -17,6 +17,8 @@
   };
   const fmt = (s, vars) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  // 「换JDK」「配置Maven」也能找到中英文之间留有空格的标题。
+  const searchTerms = (query) => query.toLowerCase().match(/\p{Script=Han}+|[^\s\p{Script=Han}]+/gu) || [];
   const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const press = (buttons, on, attr = 'aria-pressed') => {
     for (const b of buttons) {
@@ -44,6 +46,35 @@
 
   /* ---------- 修饰键：非 Mac 显示 Ctrl ---------- */
   if (OS !== 'mac') for (const k of $$('kbd[data-mod]')) k.textContent = 'Ctrl';
+
+  // Keep arrows and labels visible while reading a screenshot at a larger size.
+  const viewer = $('.shot-viewer');
+  if (viewer?.showModal) {
+    const scroll = $('.shot-scroll', viewer);
+    const picture = $('.doc-shot', viewer);
+    for (const link of $$('.prose a.doc-shot')) {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        const bounds = link.getBoundingClientRect();
+        const pin = $('.pin', link);
+        const x = event.detail ? (event.clientX - bounds.left) / bounds.width : pin.offsetLeft / bounds.width;
+        const y = event.detail ? (event.clientY - bounds.top) / bounds.height : pin.offsetTop / bounds.height;
+        $('#shot-title', viewer).textContent = $('img', link).alt;
+        $('.shot-tools a', viewer).href = link.href;
+        picture.replaceChildren(...Array.from(link.children, (child) => child.cloneNode(true)));
+        viewer.showModal();
+        scroll.scrollLeft = x * picture.offsetWidth - scroll.clientWidth / 2;
+        scroll.scrollTop = y * picture.offsetHeight - scroll.clientHeight / 2;
+      });
+    }
+    $('button', viewer).addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('close', () => picture.replaceChildren());
+  }
 
   /* ---------- 复制 ---------- */
   async function copyText(text) {
@@ -268,7 +299,7 @@
 
     function render() {
       const q = input.value.trim();
-      const words = norm(q).split(/\s+/).filter(Boolean);
+      const words = searchTerms(q);
       // 程序员彩蛋：输入 gc 或 System.gc()，告诉你没什么可回收的。
       if (/^(system\.)?gc(\(\))?;?$/i.test(q)) {
         items = [];
@@ -869,11 +900,13 @@
   if (docFilter) {
     const groups = $$('.dside .grp-wrap');
     docFilter.addEventListener('input', () => {
-      const words = docFilter.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const words = searchTerms(docFilter.value);
       for (const g of groups) {
         let any = false;
+        const group = $('.grp', g).textContent.toLowerCase();
         for (const a of $$('a', g)) {
-          const ok = words.every((w) => a.textContent.toLowerCase().includes(w));
+          const title = a.textContent.toLowerCase();
+          const ok = words.every((w) => group.includes(w) || title.includes(w));
           a.hidden = !ok;
           if (ok) any = true;
         }

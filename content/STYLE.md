@@ -92,7 +92,7 @@
 
 ## 截图
 
-新版界面的截图还没补齐，暂时不放截图。之后补的截图必须是新版界面，按标准 Mac 窗口比例 16:10 截取，规格见 `static/screenshots/README.md`。
+使用新版界面的真实截图，按标准 Mac 窗口比例 16:10 截取。图片单独成段，前后各留一个空行。为关键步骤加箭头时，在 `content/screenshots.json` 按文件名登记坐标。规格和标注格式见 `static/screenshots/README.md`。
 
 ## 构建时生成的内容
 

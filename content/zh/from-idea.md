@@ -73,13 +73,15 @@ Java 语言功能、Maven、Gradle 和 Tomcat 都由插件提供，需要另外�
 
 | 用途 | 插件 | 要求 |
 |---|---|---|
-| Java 补全、导航、运行和调试 | [Java Support](/plugins/io.github.lithe-idea.java-support/) | 自行安装 Eclipse JDT Language Server 和 JDK 21 或更新版本 |
+| Java 补全、导航、运行和调试 | [Java Support](/plugins/io.github.lithe-idea.java-support/) | 新版插件会准备语言服务。另为代码[选择项目 JDK](/docs/java-jdk/) |
 | 只要 Java 跳转和文档结构 | [Java Support Lite](/plugins/io.github.lithe-idea.java-navigation/) | 不需要 JDT LS，常驻内存更少 |
 | Maven 构建、测试和依赖树 | [Maven](/plugins/io.github.lithe-idea.maven-build/) | Java 功能由 Java Support 提供 |
 | Gradle 构建、测试和依赖树 | [Gradle](/plugins/io.github.lithe-idea.gradle-build/) | Gradle 7.6 或更新版本，以及兼容的 Java |
 | Tomcat 支持 | [Tomcat](/plugins/io.github.lithe-idea.tomcat/) | — |
 
 **Java Support** 和 **Java Support Lite** 二选一，启用其中一个会自动停用另一个。只安装 Maven 或 Gradle 插件不会带来 Java 补全，仍要安装 Java Support。
+
+接手现有项目时，先看根目录。找到 `pom.xml` 就按 [Maven 教程](/docs/java-maven/)导入，找到 `build.gradle` 或 `build.gradle.kts` 就按 [Gradle 教程](/docs/java-gradle/)导入。需要重新指定启动类、VM 选项或环境变量，见[选择主类和设置运行参数](/docs/java-run/)。
 
 ## 查看还没有对应上的能力
 

@@ -73,13 +73,15 @@ Open **Settings → Plugins**, search for the plugin name, and install it. Java 
 
 | Purpose | Plugin | Requirements |
 |---|---|---|
-| Java completion, navigation, run, and debug | [Java Support](/plugins/io.github.lithe-idea.java-support/) | Install Eclipse JDT Language Server and JDK 21 or later yourself |
+| Java completion, navigation, run, and debug | [Java Support](/plugins/io.github.lithe-idea.java-support/) | Recent versions provision the language server. [Choose a project JDK](/docs/java-jdk/) separately |
 | Java navigation and document outline only | [Java Support Lite](/plugins/io.github.lithe-idea.java-navigation/) | No JDT LS, with a smaller memory footprint |
 | Maven builds, tests, and dependency trees | [Maven](/plugins/io.github.lithe-idea.maven-build/) | Java features come from Java Support |
 | Gradle builds, tests, and dependency trees | [Gradle](/plugins/io.github.lithe-idea.gradle-build/) | Gradle 7.6 or later and a compatible Java |
 | Tomcat support | [Tomcat](/plugins/io.github.lithe-idea.tomcat/) | — |
 
 **Java Support** and **Java Support Lite** are mutually exclusive; enabling one disables the other. Maven or Gradle alone does not add Java completion, so install Java Support as well.
+
+Check the project root for [Maven’s `pom.xml`](/docs/java-maven/) or [Gradle’s `build.gradle` or `build.gradle.kts`](/docs/java-gradle/). To set up a launch with VM options and environment variables, see [Choose a main class and pass arguments](/docs/java-run/).
 
 ## Check what isn’t covered yet
 

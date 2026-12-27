@@ -5,10 +5,20 @@
       "pages": [
         { "id": "install", "title": { "zh": "安装", "en": "Install" } },
         { "id": "first-project", "title": { "zh": "打开第一个项目", "en": "Open your first project" } },
-        { "id": "java", "title": { "zh": "运行第一个 Java 程序", "en": "Run your first Java program" } },
         { "id": "from-idea", "title": { "zh": "从 IntelliJ IDEA 迁移", "en": "Coming from IntelliJ IDEA" } },
         { "id": "from-vscode", "title": { "zh": "从 VS Code 迁移", "en": "Coming from VS Code" } },
         { "id": "macos-gatekeeper", "title": { "zh": "macOS 提示“无法验证开发者”", "en": "macOS says it can’t verify the developer" } }
+      ]
+    },
+    {
+      "title": { "zh": "Java 开发", "en": "Java development" },
+      "pages": [
+        { "id": "java", "title": { "zh": "Java 入门与常用操作", "en": "Java basics and common tasks" } },
+        { "id": "java-jdk", "title": { "zh": "切换项目 JDK", "en": "Change the project JDK" } },
+        { "id": "java-maven", "title": { "zh": "配置 Maven 和本地仓库", "en": "Configure Maven and its local repository" } },
+        { "id": "java-gradle", "title": { "zh": "导入和构建 Gradle 项目", "en": "Import and build a Gradle project" } },
+        { "id": "java-project", "title": { "zh": "创建包和类，管理依赖", "en": "Packages, classes and dependencies" } },
+        { "id": "java-run", "title": { "zh": "选择主类和设置运行参数", "en": "Choose a main class and pass arguments" } }
       ]
     },
     {
