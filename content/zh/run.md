@@ -100,3 +100,4 @@ Lithe 本身不内置任何语言的运行方式。运行程序前，先安装�
 - [构建与测试](/docs/build-test/)
 - [调试](/docs/debug/)
 - [安装和管理插件](/docs/plugins-manage/)
+- [运行第一个 Java 程序](/docs/java/)

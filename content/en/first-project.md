@@ -82,3 +82,4 @@ See [Install and manage plugins](/docs/plugins-manage/) for installation and upd
 - [Coming from IntelliJ IDEA](/docs/from-idea/)
 - [Coming from VS Code](/docs/from-vscode/)
 - [Install and manage plugins](/docs/plugins-manage/)
+- [Run your first Java program](/docs/java/)
