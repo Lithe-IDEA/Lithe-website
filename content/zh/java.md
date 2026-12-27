@@ -45,6 +45,8 @@ description: 用示例代码创建 Java 项目，查看输出、命中断点并�
 
 这一节使用已有测试的项目。上面的 `console` 示例没有测试。
 
+如果项目使用 Maven Profile，先展开 **Maven → Profiles**，勾选要启用的配置，再点击 **刷新**。刷新前，项目仍使用原来的模块和依赖。
+
 1. 从右侧打开 **Maven** 或 **Gradle**。在 Maven 的 **Lifecycle** 中运行 **compile**，或在 Gradle 任务中运行 **classes**。
 2. 打开测试类，点击类名旁的绿色三角，运行这个类中的测试。
 3. 在 **测试** 窗口选择红色的失败用例。图中的 `emptyCart` 预期得到 `0`，实际得到 `1`。
