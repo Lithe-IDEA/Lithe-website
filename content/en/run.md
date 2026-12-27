@@ -94,3 +94,4 @@ Check **Output encoding** under **Settings → Tools → Console**. If the progr
 - [Build and test](/docs/build-test/)
 - [Debugging](/docs/debug/)
 - [Install and manage plugins](/docs/plugins-manage/)
+- [Run your first Java program](/docs/java/)

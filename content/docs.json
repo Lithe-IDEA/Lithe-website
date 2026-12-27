@@ -5,6 +5,7 @@
       "pages": [
         { "id": "install", "title": { "zh": "安装", "en": "Install" } },
         { "id": "first-project", "title": { "zh": "打开第一个项目", "en": "Open your first project" } },
+        { "id": "java", "title": { "zh": "运行第一个 Java 程序", "en": "Run your first Java program" } },
         { "id": "from-idea", "title": { "zh": "从 IntelliJ IDEA 迁移", "en": "Coming from IntelliJ IDEA" } },
         { "id": "from-vscode", "title": { "zh": "从 VS Code 迁移", "en": "Coming from VS Code" } },
         { "id": "macos-gatekeeper", "title": { "zh": "macOS 提示“无法验证开发者”", "en": "macOS says it can’t verify the developer" } }

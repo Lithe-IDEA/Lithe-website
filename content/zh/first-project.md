@@ -86,3 +86,4 @@ Lithe 以项目为单位工作，一个项目就是一个文件夹。第一次�
 - [从 IntelliJ IDEA 迁移](/docs/from-idea/)
 - [从 VS Code 迁移](/docs/from-vscode/)
 - [安装和管理插件](/docs/plugins-manage/)
+- [运行第一个 Java 程序](/docs/java/)

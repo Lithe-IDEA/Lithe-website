@@ -66,3 +66,10 @@
 | `docs-plugins-installed-zh.webp` | `zh/plugins-manage.md` | “已安装”里的 Python Support |
 | `docs-plugins-recommend-zh.webp` | `zh/plugins-manage.md` | “推荐安装插件”通知 |
 | `docs-logs-filter-zh.webp` | `zh/logs.md` | 用 `level>=info` 筛选日志 |
+| `docs-java-run-zh.webp` | `zh/java.md` | Java 示例 · run |
+| `docs-java-output-zh.webp` | `zh/java.md` | Java 示例 · output |
+| `docs-java-debug-zh.webp` | `zh/java.md` | Java 示例 · debug |
+| `docs-java-test-zh.webp` | `zh/java.md` | Java 示例 · test |
+| `docs-java-boot-zh.webp` | `zh/java.md` | 在服务中选择 Spring Boot 应用，右边显示启动日志 |
+| `docs-java-fx-zh.webp` | `zh/java.md` | JavaFX 向导的可选库和创建按钮 |
+| `docs-java-tomcat-zh.webp` | `zh/java.md` | Tomcat 的部署页和应用上下文 /shop |
