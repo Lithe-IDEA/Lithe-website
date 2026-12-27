@@ -40,6 +40,8 @@ Opening an earlier console in the project tree lets you read its output without 
 
 Use a project that already contains tests. The sample above has none.
 
+If your project uses Maven profiles, expand **Maven → Profiles**, select the profiles you need, then click **Refresh**. Until you refresh, the project keeps using the previous modules and dependencies.
+
 1. Open **Maven** or **Gradle** on the right. Run **Lifecycle → compile** for Maven or the **classes** task for Gradle.
 2. Open a test class and click the green triangle beside the class to run its tests.
 3. Select a failed test in the test results. Compare the expected and actual values.
