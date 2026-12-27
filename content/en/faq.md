@@ -19,6 +19,12 @@ The workbench and editor are native. Language services, builds and debugging sta
 
 Lithe covers common editing, run, debug and Git workflows, but it does not promise a one-to-one match for every IntelliJ IDEA feature. Before migrating, check the [feature matrix](/docs/matrix/) for the capabilities and platforms you need.
 
+## Where do I change the JDK or configure Maven?
+
+- To [change the project JDK](/docs/java-jdk/), open **Project Structure → Project → Project SDK** from the gear menu. If that entry is missing, [use Toolchains](/docs/java-jdk/#switch-versions-in-toolchains).
+- To [configure Maven](/docs/java-maven/), open **Settings → Build, Execution, Deployment → Build Tools → Maven**. For `settings.xml` and the local repository, use the workspace options in the Maven tool window.
+- To override the JRE for one launch, see [Choose a main class and pass arguments](/docs/java-run/). See the [Java guide](/docs/java/) for other tasks.
+
 ## macOS says it cannot verify the developer. What should I do?
 
 A manually downloaded package, or an AutoBuild build without Apple notarization, may be blocked the first time you open it. Follow [macOS says it can’t verify the developer](/docs/macos-gatekeeper/).

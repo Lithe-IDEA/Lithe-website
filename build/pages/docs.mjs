@@ -79,6 +79,36 @@ function siteLink(ctx) {
   };
 }
 
+// Only annotate standalone images in our documentation. Keep ordinary Markdown
+// (including the absolute image link) in copies, search exports and llms-full.txt.
+const shotPins = JSON.parse(fs.readFileSync(new URL('../../content/screenshots.json', import.meta.url), 'utf8'));
+
+function annotateScreenshots(html, screenshots) {
+  return html.replace(/<p>(<img src="((?:\.\.\/)*static\/screenshots\/([\w.-]+))"[^>]*>)<\/p>/g, (block, image, src, file) => {
+    if (!Object.hasOwn(shotPins, file)) return block;
+    if (!screenshots.has(file)) throw new BuildError(`Missing annotated screenshot: ${file}`);
+    if (!Array.isArray(shotPins[file]) || !shotPins[file].length) {
+      throw new BuildError(`Missing screenshot annotations in ${file}`);
+    }
+    const pins = shotPins[file].map(([label, x, y, direction]) => {
+      if (typeof label !== 'string' || !label.trim() || ![x, y].every((n) => Number.isFinite(n) && n >= 0 && n <= 100) || !['left', 'right'].includes(direction)) {
+        throw new BuildError(`Invalid screenshot annotation in ${file}`);
+      }
+      return `<span class="pin ${direction}" style="left:${x}%;top:${y}%" aria-hidden="true">${esc(label)}</span>`;
+    });
+    return `<p><a class="doc-shot" href="${src}">${image}${pins.join('')}</a></p>`;
+  });
+}
+
+function screenshotViewer(lang) {
+  const open = tr(lang, { zh: '查看原图', en: 'Open original' });
+  const close = tr(lang, { zh: '关闭', en: 'Close' });
+  return `<dialog class="shot-viewer" aria-labelledby="shot-title">
+    <div class="shot-tools"><span id="shot-title"></span><a target="_blank" rel="noopener">${open} ↗</a><button type="button" autofocus>${close} ×</button></div>
+    <div class="shot-scroll" tabindex="0"><div class="doc-shot"></div></div>
+  </dialog>`;
+}
+
 /** 渲染一页文档的正文，返回 HTML、标题列表和展开生成块之后的 Markdown。 */
 export function renderDocBody(ctx, page) {
   const { lang } = ctx;
@@ -89,7 +119,7 @@ export function renderDocBody(ctx, page) {
   // .md 副本给 AI 和“复制为 Markdown”用：站内链接换成绝对地址。
   const absLink = (u) => (u && u.startsWith('/') && !u.startsWith('//') ? ctx.data.config.baseURL.replace(/\/$/, '') + (lang === 'zh' && !u.startsWith('/static/') ? `/zh${u}` : u) : u);
   const md = blocks.md.replace(/\]\((\/[^)\s]*)\)/g, (m, u) => `](${absLink(u)})`);
-  const full = blocks.fill(html);
+  const full = annotateScreenshots(blocks.fill(html), ctx.data.screenshots);
   return { html: full, headings: blocks.toc ? headingsOf(full) : headings, md: `# ${page.title[lang]}\n\n${md.trim()}\n` };
 }
 
@@ -144,6 +174,7 @@ ${sidebar(ctx, docs, page.id)}
   <h1>${esc(page.title[lang])}</h1>
   ${page.description[lang] ? `<p class="lead">${esc(page.description[lang])}</p>` : ''}
   ${article}
+  ${body?.html.includes('class="doc-shot"') ? screenshotViewer(lang) : ''}
   <div class="edit-row">
     <span>${updated ? ui(lang, 'lastUpdated', { date: updated }) : ''}</span>
     <span class="edit-links">${missing ? '' : `<button type="button" class="linklike" data-copy-md="${ctx.url(`docs/${page.id}/index.md`)}">${ui(lang, 'copyMarkdown')}</button>`}<a href="${editURL}" target="_blank" rel="noopener">${ui(lang, 'editPage')} ↗</a></span>
@@ -166,7 +197,8 @@ ${sidebar(ctx, docs, page.id)}
       noindex: missing,
     },
     md: body?.md || null,
-    text: body ? stripTags(body.html) : '',
+    // Keep late sections of long tutorials discoverable in the search palette.
+    searchText: body ? [tr(lang, page.group.title), ...toc.map((h) => h.text), stripTags(body.html).slice(0, 1200)].join(' ') : '',
   };
 }
 

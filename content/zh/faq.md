@@ -19,6 +19,12 @@ Lithe 支持 macOS 13 及以上、Windows x64，以及 x64 和 arm64 的 Linux�
 
 Lithe 覆盖常用编辑、运行、调试和 Git 工作流，但不承诺与 IntelliJ IDEA 的每个功能一一对应。迁移前先查 [功能矩阵](/docs/matrix/)，确认你要用的能力在目标平台上可用。
 
+## Java 在哪换 JDK，在哪配 Maven？
+
+- [切换项目 JDK](/docs/java-jdk/) 可以从右上角齿轮进入 **项目结构 → 项目 → 项目 SDK**。菜单中没有这个入口时，打开[设置里的工具链](/docs/java-jdk/#从工具链切换)。
+- 指定 Maven 程序，打开 **设置 → 构建、执行、部署 → 构建工具 → Maven**。要换 `settings.xml` 或本地仓库，打开右侧的 **Maven 工作区选项**。见[配置 Maven 和本地仓库](/docs/java-maven/)。
+- 只给一个程序换 JRE、传参数，见[选择主类和设置运行参数](/docs/java-run/)。更多问题见 [Java 操作索引](/docs/java/)。
+
 ## macOS 提示无法验证开发者怎么办？
 
 手动下载的安装包，以及没有经过 Apple 公证的 AutoBuild 构建，第一次打开时可能被 macOS 拦下。按 [macOS 提示“无法验证开发者”](/docs/macos-gatekeeper/) 里的步骤处理。

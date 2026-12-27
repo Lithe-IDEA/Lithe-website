@@ -7,6 +7,8 @@ In Lithe, a run configuration decides which program the **Run** button starts. P
 
 The Run window keeps the process output together with its status and exit code. Run configurations use the same build plugins as builds and tests.
 
+To pick a Java main class, change its JRE or pass arguments, follow the [application configuration example](/docs/java-run/) and check the output.
+
 ## Before you start: install the plugin for your language
 
 Lithe has no built-in way to run any language. Before you run a program, install the plugin for its language or build tool: Python scripts need **Python Support**, Java programs need **Java Support**. Without one, **Run/Debug Configurations** has no configuration types to create, and running **Current File** reports that there is no runnable entry point.
