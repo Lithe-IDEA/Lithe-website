@@ -3,9 +3,14 @@ title: 开发插件
 description: 从示例插件起步，在本地试装和排错，再准备发布。
 ---
 
-Lithe 的插件是一个目录，里面用 `plugin.json` 声明插件提供的能力，其余文件是语言服务器、脚本、图标等资源。插件代码由 Lithe 作为外部进程启动，不会加载进 Lithe 自己的进程，所以同一个插件包不需要为每个 Lithe 版本重新构建。
+Lithe 的插件是一个目录，里面用 `plugin.json` 声明插件提供的能力，其余文件是语言服务器、脚本、图标等资源。可以先用清单注册语言服务、构建系统、调试适配器或项目模板。需要动态处理请求时，再加入独立运行的插件后端。
 
-插件可以为编辑器增加语言服务、构建系统、调试适配器、版本控制、项目生成器、Agent 和界面功能。下面的流程先用最小插件跑通安装，再补上后端和发布。
+## 选择界面和插件间的协作方式
+
+- 只显示文字或常规控件，从[声明式插件](/docs/plugins-declarative/)开始。自定义工具窗口、编辑器标签和独立窗口见 [Native View 与进程视图](/docs/plugins-native-view/)。原生库还需要为每个目标平台构建和验证。
+- 在提交区添加操作，用 [`ui.commitActions`](https://github.com/Lithe-IDEA/Lithe-core-rust/blob/main/shared/plugins/contract/v1/README.md#staged-changes-and-commit-actions)。例如 Lithe Agent Manager 读取暂存差异并返回提交信息草稿。
+- 只需要查询一次时，用 [`pluginFunctions` 跨插件调用](https://github.com/Lithe-IDEA/Lithe-core-rust/blob/main/shared/plugins/contract/v1/README.md#cross-plugin-calls)。例如依赖浏览器向语言插件请求项目清单。
+- 需要声明依赖并持续通信时，先用 [`pluginExtensions`](https://github.com/Lithe-IDEA/Lithe-core-rust/blob/main/shared/plugins/contract/v1/README.md#extension-points) 声明扩展点和依赖，再由后端打开[双向通道](https://github.com/Lithe-IDEA/Lithe-core-rust/blob/main/shared/plugins/contract/v1/README.md#plugin-channels)。Agent 插件通过这种方式接入 Lithe Agent Manager。
 
 ## 开始之前
 
@@ -69,7 +74,7 @@ https://raw.githubusercontent.com/Lithe-IDEA/Lithe-core-rust/main/shared/plugins
 
 ## 排错
 
-插件运行在独立进程里，排错时先看日志：
+先从日志确认失败发生在后端启动、原生库加载还是请求处理阶段。
 
 1. 在窗口右上角的齿轮菜单中选择 **日志与诊断…**，也可以按 <kbd>⌘⇧L</kbd>。
 2. 按插件或通道筛选，找到插件启动和请求失败的位置。

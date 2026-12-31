@@ -3,17 +3,9 @@ title: Agent plugins
 description: How agent plugins connect a CLI to Lithe, and how to choose and configure agents.
 ---
 
-An agent plugin connects an agent CLI to the Agent window. The plugin runs the CLI you installed and does not sign you in; it declares the agent’s name, its models and modes, where its session files live, and the window shows what was declared.
+[Lithe Agent Manager](/docs/agent-manager/) provides the chat window. An agent plugin connects a particular tool, and its CLI handles sign-in and model requests. For inline edits and commit messages, you can configure a model provider directly.
 
-## Before you start
-
-- Install the agent CLI you want to use. The plugin runs the CLI you installed.
-- Install the matching agent plugin.
-- Open a local project and trust it.
-
-## Available agent plugins
-
-Plugins in the Marketplace with the `agent` tag:
+## Choose an agent plugin
 
 | Plugin | CLI | What it adds |
 |---|---|---|
@@ -22,20 +14,16 @@ Plugins in the Marketplace with the `agent` tag:
 | [Pi](/plugins/io.github.lithe-idea.pi/) | `pi` | Streamed replies and thinking, steering a running turn, permission and text prompts, models and thinking levels, and provider settings |
 | [Antigravity](/plugins/io.github.lithe-idea.antigravity/) | `agy` | Streamed replies, tool-call approvals, plans, models and modes, and opening or resuming in a terminal |
 
-## How plugins and CLIs fit together
+[Magpie](/plugins/io.github.lithe-idea.magpie/) also connects to AI Management to display usage recorded by your local Magpie gateway.
 
-- The CLI handles sign-in, models, and network requests; the plugin shows that CLI’s conversations in the Agent window.
-- With no CLI installed, starting a conversation reports **_agent_ CLI not found**. Click **Open Plugins**; when the plugin offers an installer, you can install it there. You can also install the CLI yourself and start again.
-- **More Actions** offers **Open _agent_ in Terminal** and **Update _agent_**. The update runs the CLI’s own update command in a terminal; the confirmation **Update _agent_?** has **Update** and **Cancel**.
+## Install and connect the CLI
 
-## Choose which agent to talk to
+1. Find the plugin in **Settings → Plugins → Marketplace**. Under **Depends on**, check that Lithe Agent Manager is installed and enabled.
+2. Install the plugin and its CLI. Some plugins offer a CLI installer on their details page.
+3. Run the command in a [terminal](/docs/terminal/) and follow the tool’s sign-in instructions.
+4. Open a trusted local project. Start a conversation in **Agents (Lithe Agent Manager)** and choose an agent if you have several.
 
-Each conversation belongs to one agent, chosen when it starts:
-
-- With one agent installed, **New _agent_ conversation** starts it directly.
-- With several, **New Conversation** lists the agents, and you pick one.
-
-To talk to another agent, start another conversation. The AI management window’s **Agents** page lists the installed agents and their CLI versions.
+If the CLI won’t start, check that its command runs in a terminal. To check its version, open **Agents** in **AI Management (Lithe Agent Manager)**. For a plugin-managed CLI, click **CLI · _name_** in the conversation to check its version and confirm an available update.
 
 ## Set the model, reasoning effort, and permission mode
 
@@ -46,17 +34,9 @@ To talk to another agent, start another conversation. The AI management window�
 
 **Model** and **Reasoning effort** are drawn by Lithe; permission modes and other settings use the agent’s own names and values, because each CLI names its modes differently. Different agents offer different choices, and a plugin that declares none shows only the model and effort the CLI reports.
 
-## Let a plugin read session records
+## Find session records
 
-In **Settings → AI → Agents**, each plugin has a **Read session files** switch. Turning it on lets Lithe read the files in the directories the plugin names; turning it off stops reading and drops what Lithe cached from them.
-
-The same page has **Allow MCP clients to search local sessions**. It lets the MCP clients of a project’s IDE connection search and read the sessions of the allowed agents, without file paths; it applies only while the IDE connection is on in **Settings → Tools → IDE Connection**.
-
-## Troubleshooting
-
-If the permission buttons differ from another agent’s, that is expected. The plugin provides the permission modes and option labels its CLI uses, and the window does not rename them.
-
-If an update fails, choose **Open _agent_ in Terminal** under **More Actions**, run the CLI’s update command there, then start the conversation again.
+With the module and its matching plugin enabled, history can read the CLI’s local session files by default. Use **History** in a chat to resume a conversation or **Sessions** in AI Management to search folders and export sessions. To control external client access, see [MCP session search in the module settings](/docs/agent-manager/).
 
 ## Related
 

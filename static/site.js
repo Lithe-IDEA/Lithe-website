@@ -185,8 +185,6 @@
     });
   }
 
-  /* ---------- 语言 ---------- */
-  const LANG_KEY = 'lithe.lang';
   const store = {
     get: (k) => {
       try {
@@ -203,6 +201,35 @@
       }
     },
   };
+
+  /* ---------- 网站主题 ---------- */
+  const theme = $('#theme');
+  if (theme) {
+    const root = document.documentElement;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const browserColor = $('meta[name="theme-color"]');
+    function applyTheme(value) {
+      theme.value = value === 'light' || value === 'dark' ? value : 'system';
+      if (theme.value === 'system') delete root.dataset.theme;
+      else root.dataset.theme = theme.value;
+      // WebKit can report a transparent body while a background tab is changing theme.
+      const dark = theme.value === 'system' ? system.matches : theme.value === 'dark';
+      browserColor.content = dark ? '#0a0e16' : '#ffffff';
+    }
+    applyTheme(root.dataset.theme);
+    theme.parentElement.hidden = false;
+    theme.addEventListener('change', () => {
+      applyTheme(theme.value);
+      store.set('lithe.theme', theme.value);
+    });
+    system.addEventListener('change', () => applyTheme(theme.value));
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'lithe.theme' || event.key === null) applyTheme(event.newValue);
+    });
+  }
+
+  /* ---------- 语言 ---------- */
+  const LANG_KEY = 'lithe.lang';
   const otherLang = site.lang === 'zh' ? 'en' : 'zh';
   for (const a of $$('[data-lang-switch]')) a.addEventListener('click', () => store.set(LANG_KEY, otherLang));
 
@@ -877,19 +904,36 @@
   const docFilter = $('#docFilter');
   if (docFilter) {
     const groups = $$('.dside .grp-wrap');
+    const current = $('.dside a.on');
+    const sidebar = $('#docSidebar');
+    const menu = $('.doc-menu');
+    function revealCurrentPage() {
+      if (current && current.offsetTop + current.offsetHeight > sidebar.clientHeight) {
+        sidebar.scrollTop = current.offsetTop - sidebar.clientHeight / 2;
+      }
+    }
+    revealCurrentPage();
+    menu.hidden = false;
+    menu.addEventListener('click', () => {
+      const open = menu.getAttribute('aria-expanded') === 'false';
+      menu.setAttribute('aria-expanded', String(open));
+      if (open) revealCurrentPage();
+    });
     docFilter.addEventListener('input', () => {
       const words = searchTerms(docFilter.value);
+      sidebar.scrollTop = 0;
       for (const g of groups) {
         let any = false;
         const group = $('.grp', g).textContent.toLowerCase();
         for (const a of $$('a', g)) {
-          const title = a.textContent.toLowerCase();
+          const title = `${a.dataset.parent || ''} ${a.textContent}`.toLowerCase();
           const ok = words.every((w) => group.includes(w) || title.includes(w));
           a.hidden = !ok;
           if (ok) any = true;
         }
         g.hidden = !any;
       }
+      if (!words.length) revealCurrentPage();
     });
   }
 })();

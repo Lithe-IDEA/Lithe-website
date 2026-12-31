@@ -1,74 +1,51 @@
 ---
 title: GitHub
-description: Sign in, review, create, merge, and check out pull requests from Lithe.
+description: Connect your GitHub account, follow issues, and review or create pull requests in the editor.
 ---
 
-The GitHub tool window brings this repository’s pull requests into the IDE: filter the list, read conversations, view file diffs, check reviews, and merge or check out a branch. Sign-in uses GitHub’s device code flow, and the token is kept in the system credential store.
+The bundled GitHub module lists pull requests (PRs), issues, your inbox, notifications, and checks in the right tool window. Open a title to read the details in an editor tab alongside your code.
 
-## Sign in to GitHub
+## Sign in and choose a repository
 
-1. Open **Settings → Version Control → GitHub**.
-2. Under **GitHub Account**, click **Sign In to GitHub**.
-3. Lithe shows **Enter this code on GitHub:** and a user code. Click **Copy Code**, then **Open in Browser**.
-4. Enter the code on the GitHub page and authorize Lithe.
-5. Return to Lithe and wait for **Connected as _username_**.
+1. Open a trusted project and choose **GitHub** from the right tool window bar or the command palette.
+2. Open the **GitHub account** menu and choose **Sign in with GitHub**.
+3. Click **Copy device code**. Enter the code on [GitHub’s device page](https://github.com/login/device), review the requested access, and authorize the connection.
+4. Back in Lithe, leave **Repository** blank to detect the repository from your project’s `origin`. To specify a different repository, enter `owner/name` and click **Go**.
 
-If the code expires, Lithe says: “The code expired before it was entered on GitHub. Try again.” If authorization is denied, it says: “The authorization was denied on GitHub.”
+The module connects to github.com through browser authorization. Sign in here even if you used the older integration. Confirming **Sign out locally** clears this module’s local sign-in. To revoke access on GitHub, go to **Settings → Applications** on GitHub.
 
-## Open the GitHub tool window
+## Find issues and review requests
 
-Click **GitHub** in the tool window bar. At the top, filter by **Pull request state**—**Open**, **Closed**, or **All**—and click **Refresh** to read the list again.
+1. Choose **PRs** or **Issues** and filter by author, repository, or label. To find pull requests awaiting your review, choose **My review requested** in the review filter.
+2. Click a title. You can keep tabs such as `PR #73 · owner/repo` and `Issue #88 · owner/repo` open together.
+3. Read the description and comments in **Conversation**. Write a reply and click **Comment** to post it.
 
-Select a pull request to see its details on the right.
+Use **Inbox** to follow items involving you across repositories. **Notifications** lists GitHub messages, and **Checks** shows check results.
 
-> [!NOTE]
-> The GitHub tool window appears only in local workspaces. Remote workspaces do not provide it.
+To customize the status icons in the list, open **GitHub account → Status colors**. Select a status, enter a color in `#RRGGBB` format, check the preview, and click **Save color**. To reset it, choose **Restore color**.
 
-## Review a pull request
+## Review, check out, or merge a PR
 
-The details have three tabs:
+1. Open a PR and read **Commits** and **Checks**.
+2. Choose a file in **Files** to compare changes side by side. Read the discussion in **Review threads**.
+3. In **Conversation**, choose **Approve** or **Request changes**. Include a comment explaining any changes you request.
 
-- **Conversation**: the description and comments. Use **Edit Markdown** or **Preview Markdown** to switch between editing and preview.
-- **Files**: the changed files. Click **View diff** to open a read-only diff; when a text diff is unavailable, Lithe tells you to open the pull request on GitHub.
-- **Checks & Reviews**: **Checks** and **Review threads**. An empty state appears when there are no review threads.
+To run the code locally, click **Check out**, review the proposed new branch, and click **Confirm check out**. Resolve any local branch name conflict first. Checking out and publishing branches require a single-folder local workspace and use your local Git configuration and credentials.
 
-On the **Conversation** tab, write a comment and choose **Comment**, **Approve**, or **Request Changes**. **Request Changes** requires text explaining what should change.
+For an open PR that GitHub reports as mergeable, click **Merge**. Choose **Create a merge commit**, **Squash and merge**, or **Rebase and merge**. Check the target branch and commit, then click **Confirm merge**.
 
-## Create a pull request
+## Create a PR from your branch
 
-1. Click **New Pull Request…** on the tool window toolbar.
-2. Choose a **Base branch**, then fill in **Title** and **Description (Markdown)**.
-3. Select **Create as draft** if needed.
-4. Click **Create Pull Request**.
+1. Click **New PR**. Check **Head branch** and **Base branch**. Leave the base blank to use the repository default.
+2. If the current branch is unpublished, click **Publish branch**. Verify the `origin` repository, branch, and commit before clicking **Confirm push**.
+3. Click **Compare remote branches** to inspect the commits and files. The comparison includes only commits already on the remote.
+4. Enter a **Title** and **Description**. Select **Create as draft** if needed.
+5. Click **Preview** to review the form, then click **Create**.
 
-**Generate Description** drafts the title and description from the branch comparison. It only fills the form; nothing is created until you click **Create Pull Request**.
-
-## Merge a pull request
-
-1. In the status panel at the bottom of the pull request, choose a **Merge method**: **Merge commit**, **Squash and merge**, or **Rebase and merge**.
-2. Click **Merge…**.
-3. Click **Confirm Merge** in the confirmation.
-
-Only an open, non-draft pull request that GitHub reports as mergeable can be merged. Conflicts, drafts, a closed pull request, or a missing sign-in are explained in the status panel.
-
-## Check out a pull request
-
-1. Click **Review Checkout** in the pull request details.
-2. Check the branch name under **Local branch: _branch_**.
-3. Click **Check Out Branch**.
-
-If a local branch with that name already exists, Lithe refuses the checkout and asks you to rename or remove it, then review again. A successful checkout is confirmed with the branch name.
-
-## Common questions
-
-The GitHub tool window is empty. Make sure you are signed in and the workspace is local; remote workspaces do not show the GitHub tool window.
-
-No pull requests appear. Check whether **Pull request state** hides open or closed items, then click **Refresh**.
-
-A pull request cannot be merged. Read the status panel: drafts, conflicts, a closed pull request, or a missing sign-in all block merging.
+Publishing updates the remote branch. Creating the PR is a separate step. Return to **PRs** and click **Refresh** to find it.
 
 ## Related
 
 - [Commit](/docs/git-commit/)
-- [Git history](/docs/git-history/)
 - [AI commit messages](/docs/ai-commit/)
+- [Install and manage plugins](/docs/plugins-manage/)

@@ -511,7 +511,7 @@ function readmeDir(plugin, repo) {
   return '';
 }
 
-/** 图标地址里固定的提交；README 按同一个提交取，不跟 main 漂。 */
+/** 旧版本的发布标签可能没有 README，回退到索引固定的图标提交。 */
 function pinnedRef(plugin, repo) {
   const m = String(plugin.icon || '').match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([0-9a-f]{40})\//);
   if (m && m[1].toLowerCase() === repo.owner.toLowerCase() && m[2].toLowerCase() === repo.repo.toLowerCase()) return m[3];
@@ -578,6 +578,8 @@ async function loadReadme(gh, repo, ref, dir, plugin) {
     ? await gh.optional(`/repos/${repo.owner}/${repo.repo}/readme/${dir}${q}`)
     : await gh.optional(`/repos/${repo.owner}/${repo.repo}/readme${q}`);
   if (!doc) {
+    const fallback = pinnedRef(plugin, repo);
+    if (fallback && fallback !== ref) return loadReadme(gh, repo, fallback, dir, plugin);
     warn(`插件 ${plugin.id} 的仓库在 ${ref || '默认分支'} 上没有 README`);
     return null;
   }
@@ -653,7 +655,7 @@ export async function loadStore(storeDir, gh) {
         };
       });
     must(versions.length, `插件 ${p.id} 没有版本`);
-    const ref = pinnedRef(p, repo) || versions[0].tag;
+    const ref = versions[0].tag || pinnedRef(p, repo);
     const readme = await loadReadme(gh, repo, ref, readmeDir(p, repo), p);
     const info = await infoOf(repo);
     plugins.push({

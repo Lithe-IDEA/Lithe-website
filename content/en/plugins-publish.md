@@ -25,7 +25,13 @@ Make sure the package meets these requirements:
 
 The index accepts only download URLs of the form `https://github.com/<repo>/releases/download/<tag>/<asset>.zip`. It cannot point to another repository, a source archive or another website.
 
-## Get the plugin into the Marketplace
+## Choose a listing method
+
+For an early listing, add the `lithe-idea` topic to a public, unarchived GitHub repository with a description and a recognized license. Use a non-fork repository and a plugin ID of `io.github.<lowercase-owner>.<name>`. An hourly job collects qualifying stable releases. The Marketplace labels these plugins **Unreviewed**, and users update them manually.
+
+For project recommendations and automatic updates, use the main index process below. Once accepted, the plugin moves from the unreviewed list to the main index. See the [Store publishing guide](https://github.com/Lithe-IDEA/Lithe-store/blob/main/docs/publishing.md) for eligibility details.
+
+## Join the main index
 
 Public repositories named `lithe-plugin-*` under the Lithe-IDEA organization are listed automatically after their first formal Release. When release tracking finds a repository with no entry and a formal Release that contains plugin packages, it opens a listing PR. The Store Bot merges it when available; otherwise a maintainer merges it.
 

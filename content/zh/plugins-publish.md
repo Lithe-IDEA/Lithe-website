@@ -25,7 +25,13 @@ description: 打包插件、发布 Release，并让 Lithe 用户能在插件市�
 
 索引只接受 `https://github.com/<仓库>/releases/download/<tag>/<资产>.zip` 形式的下载地址，不能指向其他仓库、源码压缩包或其他网站。
 
-## 让插件进入市场
+## 选择收录方式
+
+要先让用户试用，在公开仓库的 GitHub 主题里加入 `lithe-idea`。仓库需有简介和可识别的许可证，未归档且非 Fork。插件 ID 使用 `io.github.<小写仓库所有者>.<名称>`。发布正式版后，机器人每小时收集符合条件的包，用户会在市场看到 **未审核** 标记，后续版本由用户手动更新。
+
+要进入主索引、参与项目推荐并支持自动更新，按下方流程提交。通过后，插件会从未审核列表移至主索引。完整条件见 [Store 发布指南](https://github.com/Lithe-IDEA/Lithe-store/blob/main/docs/publishing.md)。
+
+## 收录进主索引
 
 Lithe-IDEA 组织下名为 `lithe-plugin-*` 的公开仓库，发布正式 Release 后会自动首次收录。自动追踪发现仓库还没有条目，并且已经有带插件包的正式 Release 时，会生成收录 PR；Store Bot 可用时自动合入，否则由维护者合并。
 

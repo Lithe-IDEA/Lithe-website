@@ -31,7 +31,7 @@ A manually downloaded package, or an AutoBuild build without Apple notarization,
 
 ## Does AI traffic go through a Lithe server?
 
-No. Lithe has no relay server of its own. The agent CLI you installed handles its own login and network requests; Lithe does not provide an AI account login and does not forward your credentials. The model and CLI provider charges for usage.
+No. Your agent CLI handles sign-in and requests for conversations. [Lithe Agent Manager](/docs/agent-manager/) can contact your configured model provider directly for inline edits and commit messages. Your provider’s usage rates apply.
 
 ## How do I update?
 

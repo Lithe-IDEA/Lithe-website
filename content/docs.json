@@ -28,7 +28,6 @@
         { "id": "large-files", "title": { "zh": "大文件", "en": "Large files" } },
         { "id": "project-tree", "title": { "zh": "项目树", "en": "Project tree" } },
         { "id": "search", "title": { "zh": "搜索与跳转", "en": "Search and navigation" } },
-        { "id": "terminal", "title": { "zh": "终端", "en": "Terminal" } },
         { "id": "local-history", "title": { "zh": "本地历史", "en": "Local history" } },
         { "id": "html-preview", "title": { "zh": "HTML 与 Markdown 预览", "en": "HTML and Markdown preview" } }
       ]
@@ -48,18 +47,25 @@
         { "id": "git-diff", "title": { "zh": "查看差异", "en": "Diffs" } },
         { "id": "git-history", "title": { "zh": "Git 历史", "en": "Git history" } },
         { "id": "worktree", "title": { "zh": "工作树", "en": "Worktrees" } },
-        { "id": "patch", "title": { "zh": "补丁", "en": "Patches" } },
-        { "id": "github", "title": { "zh": "GitHub", "en": "GitHub" } }
+        { "id": "patch", "title": { "zh": "补丁", "en": "Patches" } }
       ]
     },
     {
-      "title": { "zh": "AI", "en": "AI" },
+      "title": { "zh": "内置模块", "en": "Bundled modules" },
       "pages": [
-        { "id": "agent-start", "title": { "zh": "开始使用 Agent", "en": "Get started with agents" } },
-        { "id": "agent-plugins", "title": { "zh": "Agent 插件", "en": "Agent plugins" } },
-        { "id": "ai-window", "title": { "zh": "AI 管理窗口", "en": "AI management window" } },
-        { "id": "inline-edit", "title": { "zh": "行内编辑", "en": "Inline edits" } },
-        { "id": "ai-commit", "title": { "zh": "AI 生成提交信息", "en": "AI commit messages" } }
+        {
+          "id": "agent-manager", "title": { "zh": "Lithe Agent Manager", "en": "Lithe Agent Manager" },
+          "children": [
+            { "id": "agent-start", "title": { "zh": "开始使用 Agent", "en": "Get started with agents" } },
+            { "id": "agent-plugins", "title": { "zh": "Agent 插件", "en": "Agent plugins" } },
+            { "id": "ai-window", "title": { "zh": "AI 管理窗口", "en": "AI management window" } },
+            { "id": "inline-edit", "title": { "zh": "行内编辑", "en": "Inline edits" } },
+            { "id": "ai-commit", "title": { "zh": "AI 生成提交信息", "en": "AI commit messages" } }
+          ]
+        },
+        { "id": "github", "title": { "zh": "GitHub", "en": "GitHub" } },
+        { "id": "dependencies", "title": { "zh": "Lithe Dependencies 依赖浏览器", "en": "Lithe Dependencies" } },
+        { "id": "terminal", "title": { "zh": "终端与 Motty", "en": "Terminal and Motty" } }
       ]
     },
     {
@@ -69,6 +75,7 @@
         { "id": "plugins-trust", "title": { "zh": "插件的安全与信任", "en": "Plugin safety and trust" } },
         { "id": "plugins-dev", "title": { "zh": "开发插件", "en": "Build a plugin" } },
         { "id": "plugins-declarative", "title": { "zh": "声明式插件", "en": "Declarative plugins" } },
+        { "id": "plugins-native-view", "title": { "zh": "Native View 与进程视图", "en": "Native View and process views" } },
         { "id": "plugin-api", "title": { "zh": "插件 API", "en": "Plugin API" } },
         { "id": "plugins-publish", "title": { "zh": "发布到插件市场", "en": "Publish to the Marketplace" } }
       ]

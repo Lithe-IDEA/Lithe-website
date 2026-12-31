@@ -398,7 +398,17 @@ export function renderMarkdown(md, opts = {}) {
   };
   const lines = String(md).replace(/\r\n?/g, '\n').split('\n');
   let html = renderBlocks(parseBlocks(lines), ctx);
-  if (opts.sanitize !== false) html = sanitizeHTML(html, { link: ctx.link, image: ctx.image });
+  if (opts.sanitize !== false) {
+    // README 和更新日志共用一个页面，文内链接也要指向各自带前缀的标题。
+    const link = (href) => {
+      if (opts.headingPrefix && href.startsWith('#')) {
+        const id = opts.headingPrefix + href.slice(1);
+        if (ctx.headings.some((heading) => heading.id === id)) return '#' + id;
+      }
+      return ctx.link(href);
+    };
+    html = sanitizeHTML(html, { link, image: ctx.image });
+  }
   return { html, headings: ctx.headings };
 }
 

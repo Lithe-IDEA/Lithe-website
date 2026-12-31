@@ -17,7 +17,7 @@ function installSteps(ctx, p) {
   return `<ol class="steps-list">
   <li>${L('还没装 Lithe？先', 'No Lithe yet?')} <a class="link-arrow" href="${ctx.url('')}#download">${L('下载 Lithe', 'Download Lithe')}</a>${L('。', ' first.')}</li>
   <li>${L('在 Lithe 里打开 <b>设置 → 插件 → 插件市场</b>。', 'In Lithe, open <b>Settings → Plugins → Marketplace</b>.')}</li>
-  <li>${fmt(L('搜索 <b>{name}</b>，点“安装”。Lithe 会校验下载包的 SHA-256，并在安装前请你确认。', 'Search for <b>{name}</b> and click Install. Lithe checks the download’s SHA-256 and asks you to confirm before installing.'), { name: esc(p.name) })}</li>
+  <li>${fmt(L('搜索 <b>{name}</b>，点“安装”。Lithe 会校验下载包的 SHA-256。出现审查提示时，核对权限和程序后再安装。', 'Search for <b>{name}</b> and click Install. Lithe checks the download’s SHA-256. If prompted, review the permissions and programs before installing.'), { name: esc(p.name) })}</li>
 </ol>`;
 }
 
@@ -39,13 +39,13 @@ export function renderPlugins(ctx) {
   <div class="wrap">
     <div class="eyebrow">Lithe Store</div>
     <h1>${L('给 Lithe 装上<br><span class="grad-text">你需要的那部分。</span>', 'Add the parts<br><span class="grad-text">you actually need.</span>')}</h1>
-    <p class="lead">${L('语言、构建、调试、版本控制和 AI Agent 都是插件。用到才装，装了才启动。', 'Languages, build tools, debuggers, version control and AI agents are all plugins. Install what you use; it starts only when needed.')}</p>
+    <p class="lead">${L('为项目添加语言支持、构建工具、调试器和 AI Agent。也可以换用社区提供的终端。', 'Add language support, build tools, debuggers and AI agents for your project, or switch to a community terminal plugin.')}</p>
     <div class="btn-row">
       <span class="pill">${fmt(L('<b>{n}</b> 个插件', '<b>{n}</b> plugins'), { n: P.length })}</span>
       <span class="pill">${fmt(L('<b>{n}</b> 个 AI Agent', '<b>{n}</b> AI agents'), { n: counts.agent || 0 })}</span>
       <span class="pill">${fmt(L('<b>{n}</b> 个语言插件', '<b>{n}</b> language plugins'), { n: counts.lang || 0 })}</span>
       ${latestDate ? `<span class="pill">${fmt(L('最近更新 <b>{d}</b>', 'Last update <b>{d}</b>'), { d: esc(dateText(ctx, latestDate)) })}</span>` : ''}
-      <span class="pill">${L('下载包 <b>SHA-256</b> 校验', '<b>SHA-256</b> checked downloads')}</span>
+      <a class="link-arrow" href="${ctx.url('docs/plugins-manage/')}">${L('管理插件和内置模块 →', 'Manage plugins and bundled modules →')}</a>
     </div>
   </div>
 </section>`;
@@ -78,7 +78,7 @@ export function renderPlugins(ctx) {
         scanned: L('看了 {n} 个条目', 'Looked at {n} entries'),
         limited: L('（已到 {n} 条上限，和 Lithe 一致）', ' (hit the {n}-entry limit, same as Lithe)'),
         hint: L('点左边的文件名试试。', 'Click a file name on the left to try it.'),
-        empty: L('没有匹配的插件。Lithe 本体自带编辑、搜索、Git 和终端，不装插件也能用。', 'No matching plugins. Lithe already includes editing, search, Git and a terminal without any plugins.'),
+        empty: L('没有匹配的推荐。可以在下方按名称搜索插件。', 'No recommendations for these files. Search for a plugin by name below.'),
         marker: L('找到 {m}', 'Found {m}'),
         ext: L('有 .{e} 文件', 'Has .{e} files'),
         reading: L('正在读取文件名…', 'Reading file names…'),
@@ -111,10 +111,10 @@ export function renderPlugins(ctx) {
     <div class="grid four">
       <div class="card"><div class="eyebrow">1</div><h3>${L('照指南写插件', 'Follow the guide')}</h3><p class="muted small">${L('契约、SDK 和教程都在 Lithe Core 仓库的 shared/plugins。', 'The contract, SDKs and tutorials live in shared/plugins in the Lithe Core repository.')}</p></div>
       <div class="card"><div class="eyebrow">2</div><h3>${L('发 GitHub Release', 'Publish a GitHub release')}</h3><p class="muted small">${L('改好 plugin.json 里的版本，打包 zip，发到你仓库的 Release。', 'Bump the version in plugin.json, package a zip and attach it to a release in your repository.')}</p></div>
-      <div class="card"><div class="eyebrow">3</div><h3>${L('收录进 Store', 'Get listed in the Store')}</h3><p class="muted small">${L('第一次提 PR 收录；之后的新版本由机器人自动开 PR，CI 下载校验后合并。', 'Open a pull request the first time. After that a bot opens pull requests for new releases, and CI downloads and checks them before merging.')}</p></div>
-      <div class="card"><div class="eyebrow">4</div><h3>${L('用户确认安装', 'Users confirm installs')}</h3><p class="muted small">${L('用户刷新插件市场就能看到。下载包校验 SHA-256，用户确认后才安装或更新。', 'Users see it after refreshing the marketplace. Downloads are checked against their SHA-256 and installed or updated only after the user confirms.')}</p></div>
+      <div class="card"><div class="eyebrow">3</div><h3>${L('收录进 Store', 'Get listed in the Store')}</h3><p class="muted small">${L('提交 PR 申请进入主索引，或给符合条件的仓库添加 lithe-idea 主题，先以“未审核”状态上架。', 'Open a pull request for the main index, or add the lithe-idea topic to an eligible repository for an unreviewed listing.')}</p></div>
+      <div class="card"><div class="eyebrow">4</div><h3>${L('安装和更新', 'Installs and updates')}</h3><p class="muted small">${L('Lithe 校验安装包的 SHA-256。权限或程序有变时，用户需要重新确认。未审核插件需手动更新。', 'Lithe checks each download’s SHA-256 and asks for approval when permissions or programs change. Unreviewed plugins require manual updates.')}</p></div>
     </div>
-    <div class="btn-row" style="margin-top:22px"><a class="link-arrow" href="${ctx.url('docs/plugins-dev/')}">${L('插件开发 →', 'Plugin development →')}</a><a class="link-arrow" href="${ctx.url('docs/plugins-publish/')}">${L('发布流程 →', 'Publishing →')}</a></div>
+    <div class="btn-row" style="margin-top:22px"><a class="link-arrow" href="${ctx.url('docs/plugins-dev/')}">${L('插件开发 →', 'Plugin development →')}</a><a class="link-arrow" href="${ctx.url('docs/plugins-native-view/')}">Native View →</a><a class="link-arrow" href="${ctx.url('docs/plugins-publish/')}">${L('发布流程 →', 'Publishing →')}</a></div>
   </div>
 </section>`;
 
@@ -188,6 +188,7 @@ export function renderPlugin(ctx, p) {
       <div class="card install-box" id="install">
         <div class="card-head"><h2 class="h3">${L('安装', 'Install')}</h2><span class="small dim">${L('插件 ID', 'Plugin ID')} <code>${esc(p.id)}</code> ${copyButton(ctx, p.id)}</span></div>
         ${installSteps(ctx, p)}
+        ${p.tags.includes('terminal') ? `<p class="small">${L('从 Lithe 0.9.0 起，可以同时启用多个终端插件，在终端标签栏 + 旁的菜单中切换。', 'In Lithe 0.9.0 and later, keep multiple terminal plugins enabled and switch from the menu beside + in the terminal tab bar.')} <a class="link-arrow" href="${ctx.url('docs/terminal/')}">${L('切换默认终端 →', 'Change the default terminal →')}</a></p>` : ''}
       </div>
       <article class="prose readme">${readme ? readme.html : `<p class="dim">${L('这个插件的仓库还没有 README。', 'This plugin’s repository has no README yet.')}</p>`}</article>
       ${p.readme ? `<p class="small dim"><a href="${esc(p.readme.url)}" target="_blank" rel="noopener">${L('在 GitHub 上查看 README ↗', 'View the README on GitHub ↗')}</a></p>` : ''}
@@ -211,7 +212,7 @@ export function renderPlugin(ctx, p) {
       <div class="card"><h3 class="h4">${L('平台', 'Platforms')}</h3><ul class="plat-list">${platRows}</ul></div>
       <div class="card"><h3 class="h4">${L('安全', 'Safety')}</h3><ul class="plain small muted">
         <li>${L('下载包按 Store 索引里的 SHA-256 校验。', 'Downloads are checked against the SHA-256 in the Store index.')}</li>
-        <li>${L('安装和更新前都需要你确认。', 'Installs and updates need your confirmation.')}</li>
+        <li>${L('权限或程序变更时需要重新确认。', 'Changes to permissions or programs require your approval.')}</li>
         <li>${L('源码公开，Store 收录记录在 GitHub 上可查。', 'The source is public, and Store listings are tracked on GitHub.')}</li>
       </ul></div>
       ${related.length ? `<div class="card"><h3 class="h4">${fmt(L('同类插件', 'More {cat}'), { cat: tr(lang, CATEGORIES[p.category]).toLowerCase() })}</h3>${related.map((r) => `<a class="mini-plugin" href="${ctx.url(pluginPath(r))}">${pluginIcon(r, 'picon sm')}<span><b>${esc(r.name)}</b><span class="dim small">v${esc(r.latest.version)}</span></span></a>`).join('')}</div>` : ''}

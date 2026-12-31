@@ -3,22 +3,14 @@ title: Get started with agents
 description: Chat with agents in the Agent window, approve tool calls, and browse past sessions.
 ---
 
-The Agent window puts the agents your plugins declare next to the editor. Ask a question here, follow streamed replies, plans, and changed files, and approve or deny commands and edits.
+[Lithe Agent Manager](/docs/agent-manager/) lets you work with an agent beside your code. Use the sidebar for a single chat or move conversations into separate editor tabs to follow several tasks.
 
-The agent itself is a CLI you installed, such as `codex` or `claude`. Lithe provides the window, the session history, and the handoff from the editor. Lithe does not sign you in and runs no proxy server; the CLI handles its own sign-in and network requests. To switch model providers, see [AI management window](/docs/ai-window/).
+## Open the chat window
 
-## Before you start
-
-- Install and sign in to the agent CLI you want to use.
-- Install its plugin from the Marketplace. See [Agent plugins](/docs/agent-plugins/).
-- Open a local project and trust it. Agents run only in local workspaces; an untrusted workspace cannot start a conversation.
-
-## Open the Agent window
-
-1. Click **Agents** in the tool window bar on the right.
-2. If no installed plugin provides an agent, the panel says **No installed plugin provides an agent. Install an agent plugin, such as one for Claude Code or Codex, from the marketplace.** Click **Open Marketplace**.
-
-The header has **History** and **New Conversation**, plus **More Actions** when it has something to offer. With no project open, the panel says **Open a project to talk to an agent.**
+1. Check that **Lithe Agent Manager** is enabled under **Settings → Plugins → Installed**.
+2. Install or update the [matching agent plugin](/docs/agent-plugins/) in the Marketplace and sign in to its CLI.
+3. Open a trusted local project.
+4. Choose **Agents (Lithe Agent Manager)** from the right tool window bar or the command palette.
 
 ## Start a conversation
 
@@ -56,20 +48,21 @@ When an agent wants to run a command, edit a file, or reach another resource, a 
 - Below a reply is **Copy reply**; the last turn also offers **Regenerate**, which sends the original prompt again.
 - Choose **Close Conversation** from **More Actions** to end the conversation and stop its CLI process.
 
+## Continue in an editor tab
+
+1. Click **Open in editor** on the chat toolbar.
+2. Return to the sidebar and start another conversation. You can move it to its own tab too.
+3. Close a conversation tab to return that chat to the sidebar.
+
+Hiding the tool window keeps the conversation running. Closing the workspace ends its conversations and CLI processes.
+
 ## Browse past sessions
 
-1. Click **History**.
-2. The first time, allow reading session files: in **Settings → AI → Agents**, turn on **Read session files** for that agent. Until you do, the page says **Lithe reads the session files of an agent's CLI only after you allow it in Settings.** Click **Open Settings**.
-3. Use **Search sessions**, or click **Filter** and choose a **Show sessions of** value: **Workspace**, **Project**, or **All**.
-4. Choose **Resume** on a session to open it in the Agent window. Sessions that cannot continue can only be read.
+1. Click **History** and use **Search sessions** to find a conversation.
+2. Click **Filter** to narrow the list to a workspace or project, or include all sessions.
+3. Click **Resume** on a session that supports it. You can also choose **Open in Editor Tab**.
 
-## Troubleshooting
-
-If Lithe reports “_agent_ CLI not found.”, the CLI is missing or not on the program search path. Click **Open Plugins**; when the plugin offers an installer, you can install it there. Otherwise install the CLI yourself and start the conversation again.
-
-If Lithe reports “This agent cannot hold a conversation here: its plugin offers no native conversation, or it is not allowed to run programs.”, the agent works only in a terminal. Choose **More Actions → Open _agent_ in Terminal**.
-
-If a session you just had is missing from History, check that reading session files is allowed. History reads the files the CLI writes; turning **Read session files** off stops the reading and drops what Lithe cached from those files.
+History comes from local CLI session files. If the list is empty, check that the matching plugin is enabled and up to date and that the CLI saved the session locally. See [AI management window](/docs/ai-window/) to search across projects and export conversations.
 
 ## Related
 
