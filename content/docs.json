@@ -79,7 +79,6 @@
         { "id": "keymap", "title": { "zh": "快捷键", "en": "Keyboard shortcuts" } },
         { "id": "settings", "title": { "zh": "设置", "en": "Settings" } },
         { "id": "cli", "title": { "zh": "命令行", "en": "Command line" } },
-        { "id": "performance", "title": { "zh": "性能", "en": "Performance" } },
         { "id": "matrix", "title": { "zh": "功能矩阵", "en": "Feature matrix" } },
         { "href": "releases/", "title": { "zh": "发布说明", "en": "Release notes" } }
       ]

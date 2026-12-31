@@ -3,31 +3,10 @@
 
 import { esc } from '../markdown.mjs';
 import { tr, fmt, formatBytes, formatNumber, areaName, matrixStatusLabel, matrixPresentStatuses, MATRIX_STATUS_COLORS, MATRIX_IMPL_ORDER, ui } from '../strings.mjs';
-import { benchTable } from './home.mjs';
 import { matrixBars, releaseRows, copyButton } from './common.mjs';
 import { API_BLOCKS } from './api.mjs';
 
 export const BLOCK_RE = /^@@LITHE_BLOCK_([a-z0-9-]+)@@$/;
-
-const LATENCY_ZH = [
-  [/^Open to ready/i, '打开到可用'],
-  [/^Go to Definition/i, '跳到定义（首次响应 / 画面稳定）'],
-  [/^Hover, excluding/i, '悬浮提示（不含编辑器防抖等待）'],
-  [/^Hover/i, '悬浮提示'],
-  [/^Find References/i, '查找引用（首次响应 / 画面稳定）'],
-  [/^Typing/i, '打字（输入 / 退格）'],
-  [/^Peak memory/i, '测试期间峰值内存 / 累计 CPU'],
-];
-
-function latencyLabel(lang, label) {
-  if (lang !== 'zh') return label;
-  return (LATENCY_ZH.find(([re]) => re.test(label)) || [null, label])[1];
-}
-
-function latencyCell(lang, cell) {
-  if (lang !== 'zh') return cell;
-  return cell.replace(/\(~?(\d+) ms wait\)/, (m, n) => `（${m.includes('~') ? '约 ' : ''}${n} ms 等待）`);
-}
 
 function mdTable(head, rows) {
   const line = (cells) => `| ${cells.map((c) => String(c).replace(/\|/g, '\\|')).join(' | ')} |`;
@@ -47,28 +26,6 @@ const ASSET_ROWS = [
 ];
 
 export const BLOCKS = {
-  'benchmarks-startup': {
-    html: (ctx) => benchTable(ctx, ctx.data.benchmarks),
-    md: (ctx) => {
-      const b = ctx.data.benchmarks;
-      return mdTable(b.startup.headers, b.startup.rows);
-    },
-  },
-  'benchmarks-latency': {
-    html: (ctx) => {
-      const { lang } = ctx;
-      const t = ctx.data.benchmarks.latency;
-      const head = t.headers.map((h, i) => (i === 0 ? tr(lang, { zh: '指标', en: h }) : h));
-      const li = t.headers.indexOf('Lithe');
-      return `<div class="table-wrap bench latency"><table><thead><tr>${head.map((h, i) => `<th${i === li ? ' class="me"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows
-        .map((r) => `<tr>${r.map((c, i) => `<td${i === li ? ' class="me"' : ''}>${esc(i === 0 ? latencyLabel(lang, c) : latencyCell(lang, c))}</td>`).join('')}</tr>`)
-        .join('')}</tbody></table></div>`;
-    },
-    md: (ctx) => {
-      const t = ctx.data.benchmarks.latency;
-      return mdTable(t.headers, t.rows);
-    },
-  },
   downloads: {
     html: (ctx) => {
       const { lang, data } = ctx;

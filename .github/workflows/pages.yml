@@ -1,12 +1,12 @@
 name: Deploy to Cloudflare Pages
 
 # Builds lithe.top and publishes it to Cloudflare Pages.
-# The build reads the latest stable Lithe release tag, the feature matrix on Lithe main,
+# The build reads the latest stable Lithe release tag, the matrix and benchmarks on Lithe main,
 # Lithe Store main and the plugin API catalog at the Rust Core commit that tag pins
 # (scripts/export-local-sources.sh, the same script used for local previews), plus the
 # GitHub API for release dates, plugin READMEs, stars, downloads and contributors.
 # It runs on every push to main, on demand, and every six hours so new releases, plugins
-# and feature matrix reviews go live without a commit here.
+# and new benchmark reports and feature matrix reviews go live without a commit here.
 on:
   push:
     branches: [main]
@@ -47,7 +47,7 @@ jobs:
           lithe="$RUNNER_TEMP/lithe"
           git clone -q --depth 1 --branch "$tag" --filter=blob:none --sparse https://github.com/1lck/Lithe-IDEA.git "$lithe"
           scripts/export-local-sources.sh --paths | sed "s|^|/|" | xargs git -C "$lithe" sparse-checkout set --no-cone
-          # The feature matrix is read from main, not from the release tag.
+          # Both the feature matrix and post-release experiments come from main.
           lithe_main="$RUNNER_TEMP/lithe-main"
           git clone -q --depth 1 --filter=blob:none --sparse https://github.com/1lck/Lithe-IDEA.git "$lithe_main"
           scripts/export-local-sources.sh --matrix-paths | sed "s|^|/|" | xargs git -C "$lithe_main" sparse-checkout set --no-cone

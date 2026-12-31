@@ -53,7 +53,7 @@ export function outputPath(lang, target) {
 const NAV = [
   { key: 'docs', target: 'docs/install/', label: 'navDocs' },
   { key: 'plugins', target: 'plugins/', label: 'navPlugins' },
-  { key: 'performance', target: 'docs/performance/', label: 'navPerformance' },
+  { key: 'performance', target: 'performance/', label: 'navPerformance' },
   { key: 'releases', target: 'releases/', label: 'navReleases' },
   { key: 'community', target: 'community/', label: 'navCommunity' },
 ];
@@ -103,7 +103,7 @@ function footer(ctx) {
       <h4>${ui(lang, 'footProduct')}</h4>
       <a href="${ctx.url('')}#download">${ui(lang, 'download')}</a>
       <a href="${ctx.url('plugins/')}">${ui(lang, 'navPlugins')}</a>
-      <a href="${ctx.url('docs/performance/')}">${ui(lang, 'navPerformance')}</a>
+      <a href="${ctx.url('performance/')}">${ui(lang, 'navPerformance')}</a>
       <a href="${ctx.url('releases/')}">${ui(lang, 'navReleases')}</a>
       <a href="${ctx.url('docs/matrix/')}">${lang === 'zh' ? '功能矩阵' : 'Feature matrix'}</a>
     </div>
@@ -136,7 +136,7 @@ function palette(ctx) {
   return `<div class="pal-back" id="palBack" hidden>
   <div class="pal" role="dialog" aria-modal="true" aria-label="${esc(ui(lang, 'search'))}">
     <div class="pal-tabs" role="tablist">
-      <span data-tab="all" class="on">${ui(lang, 'palAll')}</span><span data-tab="doc">${ui(lang, 'palDocs')}</span><span data-tab="plugin">${ui(lang, 'palPlugins')}</span><span data-tab="act">${ui(lang, 'palActions')}</span>
+      <span data-tab="all" class="on">${ui(lang, 'palAll')}</span><span data-tab="doc">${ui(lang, 'palDocs')}</span><span data-tab="performance">${ui(lang, 'navPerformance')}</span><span data-tab="plugin">${ui(lang, 'palPlugins')}</span><span data-tab="act">${ui(lang, 'palActions')}</span>
     </div>
     <input id="palIn" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(ui(lang, 'searchPlaceholder'))}" aria-label="${esc(ui(lang, 'search'))}">
     <div class="pal-list" id="palList" role="listbox"></div>
@@ -149,7 +149,7 @@ function palette(ctx) {
 function clientStrings(ctx) {
   const { lang, data } = ctx;
   const other = lang === 'zh' ? 'en' : 'zh';
-  const keys = ['copy', 'copied', 'copyFailed', 'palEmpty', 'palLoading', 'palGc', 'palDocs', 'palPlugins', 'palActions', 'actDownload', 'actRace', 'actScan', 'actMatrix', 'actFeedback'];
+  const keys = ['copy', 'copied', 'copyFailed', 'palEmpty', 'palLoading', 'palGc', 'palDocs', 'navPerformance', 'palPlugins', 'palActions', 'actDownload', 'actPerformance', 'actScan', 'actMatrix', 'actFeedback'];
   const strings = Object.fromEntries(keys.map((k) => [k, ui(lang, k)]));
   // 语言提示条是给“浏览器偏好另一种语言”的人看的，所以用另一种语言写。
   for (const k of ['langBanner', 'langBannerGo', 'langBannerClose']) strings[k] = ui(other, k);
@@ -158,14 +158,13 @@ function clientStrings(ctx) {
     strings,
     links: {
       download: `${ctx.url('')}#download`,
-      race: `${ctx.url('')}#race`,
+      performance: ctx.url('performance/'),
       scan: `${ctx.url('plugins/')}#scan`,
       matrix: ctx.url('docs/matrix/'),
       feedback: data.config.links.issues,
       search: `${ctx.root}search-${lang}.json`,
       other: ctx.url(ctx.target, other),
     },
-    gc: { cpu: data.benchmarks.lithe.cpu, mem: data.benchmarks.lithe.steady },
   };
 }
 

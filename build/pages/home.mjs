@@ -1,18 +1,14 @@
-// 首页。所有数字都来自构建时读到的数据（README 基准、发布说明、功能矩阵、Store 索引、GitHub），不手写。
+// 首页。所有数字都来自构建时读到的数据（性能实验报告、发布说明、功能矩阵、Store 索引、GitHub），不手写。
 
 import { esc } from '../markdown.mjs';
 import { tr, fmt, formatNumber, shortDate, platformList } from '../strings.mjs';
 import { screenshot, jsonForScript } from '../layout.mjs';
 import { pluginCard, releaseRows, matrixBars, copyButton, pluginPath, dateText, avatarURL } from './common.mjs';
-
-const RACE_MAX = 10;
+import { homeBenchmark } from './performance.mjs';
 
 export function renderHome(ctx) {
   const { lang, data } = ctx;
   const L = (zh, en) => tr(lang, { zh, en });
-  const b = data.benchmarks;
-  const lithe = b.lithe;
-  const others = b.editors.filter((e) => e !== lithe);
   const latest = data.releases[0];
   const dl = data.downloads;
   const cfg = data.config;
@@ -61,13 +57,6 @@ export function renderHome(ctx) {
   // 和 site.js 的 renderPick 拼法一致：说明 · 其他架构或格式的链接 · 版本号。
   const noteHTML = (pick) => [esc(pick.note), ...pick.alts.map((x) => `<a class="link-arrow" href="${esc(x.href)}">${esc(x.label)}</a>`), `v${esc(dl.version)}`].join(' · ');
 
-  const lanes = b.editors
-    .map((e) => {
-      const me = e === lithe;
-      return `<div class="lane${me ? ' me' : ''}" data-name="${esc(e.name)}" data-shown="${e.shown}" data-idle="${e.idle}"><span class="name">${esc(e.name)}</span><div class="track"><div class="win-mark" style="left:${((e.shown / RACE_MAX) * 100).toFixed(2)}%"></div><div class="bar" style="width:${((Math.min(e.idle, RACE_MAX) / RACE_MAX) * 100).toFixed(2)}%"></div></div><span class="t">${e.idle.toFixed(2)}s</span></div>`;
-    })
-    .join('\n');
-
   const hero = `<section class="hero first">
   <div class="wrap hero-grid">
     <div>
@@ -75,14 +64,9 @@ export function renderHome(ctx) {
         <a class="pill" href="${ctx.url(`releases/${latest.version}/`)}"><span class="dot-live"></span><b>v${esc(latest.version)}</b> ${esc(fmt(L('{date}发布 · 看看更新了什么 →', 'released {date} · see what’s new →'), { date: shortDate(lang, latest.date) }))}</a>
       </div>
       <h1>${L('AI 写得飞快，<br><span class="grad-text">你得审得更快。</span>', 'AI writes fast.<br><span class="grad-text">Review faster.</span>')}</h1>
-      <p class="lead">${esc(
-        fmt(
-          L(
-            'Lithe 是原生、插件化的 IDE。{idle} 秒启动，空闲 {mem} MB。让 Codex、Claude Code 在旁边写代码，你在 Lithe 里读懂工程、跑通调试、逐行审完每一处改动。',
-            'Lithe is a native, plugin-first IDE. Idle in {idle} s at {mem} MB. Let Codex and Claude Code write the code while you read the project, debug it and review every change, line by line.',
-          ),
-          { idle: lithe.idle, mem: lithe.steady },
-        ),
+      <p class="lead">${L(
+        'Lithe 是原生、插件化的 IDE。让 Codex、Claude Code 在旁边写代码，你在 Lithe 里读懂工程、跑通调试、逐行审完每一处改动。',
+        'Lithe is a native, plugin-first IDE. Let Codex and Claude Code write the code while you read the project, debug it and review every change, line by line.',
       )}</p>
       <div class="cta-row" id="download">
         <a class="btn btn-primary" id="dlMain" href="${esc(macDefault.href)}">${esc(macDefault.label)}</a>
@@ -105,70 +89,7 @@ export function renderHome(ctx) {
       <script type="application/json" id="dlData">${jsonForScript(downloadsJSON)}</script>
     </div>
 
-    <div class="race" id="race" data-max="${RACE_MAX}" aria-label="${esc(L('冷启动竞速，按真实时长播放', 'Cold-start race, played at real speed'))}">
-      <div class="race-top">
-        <div><div class="race-title">${L('冷启动竞速', 'Cold-start race')}</div><div class="dim" style="font-size:12.5px">${L('按真实时长播放 · 终点是“启动完成并空闲”', 'Real-time playback · finish line is “startup to idle”')}</div></div>
-        <div class="race-clock" id="clock">${Math.max(...b.editors.map((e) => e.idle)).toFixed(2)}s</div>
-      </div>
-      <div id="lanes">${lanes}</div>
-      <div class="axis"><span></span><div class="ticks"><span>0s</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10s</span></div><span></span></div>
-      <div class="race-foot">
-        <div class="legend-inline"><span><i style="background:var(--muted);width:2px;height:10px"></i>${L('项目窗口出现', 'Project window shown')}</span><span><i style="background:var(--accent)"></i>${L('启动到空闲', 'Startup to idle')}</span></div>
-        <div><a href="${ctx.url('docs/performance/')}" class="dim" style="margin-right:10px">${L('数据与复现方法', 'Data and method')}</a><button type="button" id="replay">${L('重放', 'Replay')}</button></div>
-      </div>
-    </div>
-  </div>
-</section>`;
-
-  /* ---------------- stats ---------------- */
-  const byName = (n) => others.find((e) => e.name === n);
-  const compare = (key, unit, names) =>
-    names
-      .map(byName)
-      .filter(Boolean)
-      .map((e) => `${esc(e.name)} ${num(e[key])}${unit}`)
-      .join(' · ');
-  const h = b.highlight;
-  const stats = `<section id="perf" class="tight">
-  <div class="wrap">
-    <div class="stats">
-      <div class="stat"><div class="v">${lithe.idle}<small>s</small></div><div class="k">${L('启动到空闲', 'Startup to idle')}</div><div class="c">${compare('idle', ' s', ['GoLand', 'VS Code'])}</div></div>
-      <div class="stat"><div class="v">${num(lithe.steady)}<small>MB</small></div><div class="k">${L('稳定内存', 'Steady memory')}</div><div class="c">${compare('steady', ' MB', ['GoLand', 'VS Code'])}</div></div>
-      <div class="stat"><div class="v">${lithe.cpu}<small>%</small></div><div class="k">${L('空闲 CPU', 'Idle CPU')}</div><div class="c">${compare('cpu', ' %', ['VS Code', 'Zed'])}</div></div>
-      <div class="stat"><div class="v">${h.typing.lithe}<small>ms</small></div><div class="k">${L('打字延迟', 'Typing latency')}</div><div class="c">${h.typing.others.map((o) => `${esc(o.name)} ${o.value} ms`).join(' · ')}</div></div>
-      <div class="stat"><div class="v">${h.definition.lithe}<small>ms</small></div><div class="k">${L('跳到定义（画面稳定）', 'Go to definition (frame settled)')}</div><div class="c">${h.definition.others.map((o) => `${esc(o.name)} ${o.value} ms`).join(' · ')}</div></div>
-    </div>
-    <p class="dim caption">${esc(
-      fmt(
-        L(
-          '冷启动数据：{versions}。交互延迟在 Lithe-IDEA 仓库的 app.go 上测量，每项取 5 轮中位数。数据取自 Lithe 仓库 README 的性能基准。',
-          'Cold start: {versions}. Interaction latency was measured on app.go in the Lithe-IDEA repository, median of 5 runs. Numbers come from the benchmarks in the Lithe README.',
-        ),
-        { versions: b.editors.map((e) => e.label).join(L('、', ', ')) },
-      ),
-    )} <a href="${ctx.url('docs/performance/')}" class="link-arrow">${L('测试方法、全部数据 →', 'Method and full data →')}</a></p>
-  </div>
-</section>`;
-
-  /* ---------------- memory waffle ---------------- */
-  const mem = b.editors.map((e) => ({ name: e.name, v: e.steady, me: e === lithe }));
-  const waffles = mem
-    .map((m) => {
-      const cells = Math.round(m.v / 10);
-      const tipText = fmt(L('{name}：稳定内存 {v} MB，约 {c} 格', '{name}: {v} MB steady memory, about {c} cells'), { name: m.name, v: num(m.v), c: cells });
-      return `<div class="waffle${m.me ? ' me' : ''}" data-tip="${esc(tipText)}"><div class="cells" aria-hidden="true">${'<span class="cell"></span>'.repeat(cells)}</div><div class="lbl"><span>${esc(m.name)}</span><b>${num(m.v)} MB</b></div></div>`;
-    })
-    .join('');
-  const memory = `<section>
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">${L('空闲时真的空闲', 'Idle means idle')}</div>
-      <h2>${L('一格 10 MB，数一数。', 'One cell is 10 MB. Count them.')}</h2>
-      <p class="lead">${L('语言服务、构建、调试都是插件，用到才启动。没打开 Java 项目，就没有 JVM 在后台转。', 'Language servers, builds and debuggers are plugins that start only when you need them. No Java project open, no JVM running in the background.')}</p>
-    </div>
-    <div class="waffles" role="img" aria-label="${esc(mem.map((m) => `${m.name} ${m.v} MB`).join(', '))}">${waffles}</div>
-    <p class="dim caption"><button type="button" class="linklike" data-toggle="memTable">${L('查看数据表', 'Show the data table')}</button></p>
-    <div id="memTable" hidden>${benchTable(ctx, b)}</div>
+    ${homeBenchmark(ctx)}
   </div>
 </section>`;
 
@@ -345,7 +266,7 @@ export function renderHome(ctx) {
 
   const final = `<section class="final">
   <div class="wrap">
-    <h2>${L('不到一秒，打开你的项目。', 'Open your project in under a second.')}</h2>
+    <h2>${L('在 Lithe 中打开你的项目。', 'Open your project in Lithe.')}</h2>
     <p class="lead" style="margin:0 auto 28px">${L('免费、开源，macOS、Windows、Linux 都能用。', 'Free and open source, on macOS, Windows and Linux.')}</p>
     <div class="btn-row center"><a class="btn btn-primary" href="#download">${L('下载 Lithe', 'Download Lithe')}</a><a class="btn btn-ghost" href="${ctx.url('docs/first-project/')}">${L('五分钟上手', 'Get started')}</a></div>
   </div>
@@ -356,7 +277,7 @@ export function renderHome(ctx) {
     description: L('Lithe 是原生、插件化的 IDE：启动快、空闲占用低，让 AI Agent 写代码，你来审。', 'Lithe is a native, plugin-first IDE: fast to start, light when idle, built for reviewing what AI agents write.'),
     active: '',
     bodyClass: 'home',
-    body: [hero, stats, memory, ai, tourHTML, plugins, ship, community, faqHTML, final].join('\n'),
+    body: [hero, ai, tourHTML, plugins, ship, community, faqHTML, final].join('\n'),
   };
 }
 
@@ -381,13 +302,6 @@ function compareLoose(a, b) {
   const pb = b.split('.').map(Number);
   for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
   return 0;
-}
-
-export function benchTable(ctx, b) {
-  const L = (zh, en) => tr(ctx.lang, { zh, en });
-  const head = [L('编辑器', 'Editor'), L('项目窗口出现', 'Project window shown'), L('启动到空闲', 'Startup to idle'), L('稳定内存', 'Steady memory'), L('峰值内存', 'Peak memory'), L('空闲 CPU', 'Idle CPU'), L('累计 CPU 时间', 'Cumulative CPU time'), L('进程 / 线程', 'Processes / threads')];
-  const rows = b.editors.map((e) => [e.label, `${e.shown} s`, `${e.idle} s`, `${formatNumber(ctx.lang, e.steady)} MB`, `${formatNumber(ctx.lang, e.peak)} MB`, `${e.cpu}%`, `${e.cpuTime} s`, e.procs]);
-  return `<div class="table-wrap bench"><table><thead><tr>${head.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${b.editors[i] === b.lithe ? ' class="me"' : ''}>${r.map((c) => `<td>${esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 export { dateText };

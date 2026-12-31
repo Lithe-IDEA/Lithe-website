@@ -104,6 +104,5 @@
 | `@@LITHE_BLOCK_install-commands@@` | 各平台安装命令 |
 | `@@LITHE_BLOCK_install-homebrew@@` | Homebrew 安装命令 |
 | `@@LITHE_BLOCK_install-linux@@` / `@@LITHE_BLOCK_install-linux-uninstall@@` | Linux 安装与卸载命令 |
-| `@@LITHE_BLOCK_benchmarks-startup@@` / `@@LITHE_BLOCK_benchmarks-latency@@` | 性能基准表 |
 | `@@LITHE_BLOCK_matrix-summary@@` / `@@LITHE_BLOCK_matrix-statuses@@` / `@@LITHE_BLOCK_matrix@@` | 功能矩阵 |
 | `@@LITHE_BLOCK_release-list@@` | 最近的发布说明 |
