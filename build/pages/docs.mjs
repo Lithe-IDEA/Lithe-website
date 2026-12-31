@@ -191,7 +191,7 @@ ${sidebar(ctx, docs, page.id)}
     page: {
       title: page.title[lang],
       description: page.description[lang] || '',
-      active: page.id === 'performance' ? 'performance' : 'docs',
+      active: 'docs',
       bodyClass: 'docs-page',
       body: html,
       noindex: missing,

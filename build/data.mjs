@@ -1,5 +1,6 @@
 // 构建期数据加载。所有内容都在构建时从固定来源读取，页面运行时不再请求 GitHub：
-//   - Lithe-IDEA 最新稳定版标签上的 README、发布说明、功能矩阵和图标（.sources/lithe）
+//   - Lithe-IDEA 最新稳定版标签上的 发布说明和图标（.sources/lithe）
+//   - Lithe-IDEA main 上的功能矩阵与实验报告（.sources/matrix）
 //   - Lithe-store main 上的插件索引和推荐规则（.sources/store）
 //   - GitHub API：发布日期与下载文件、插件 README 与更新说明、插件星数与下载量、
 //     主仓库和 Core 仓库的星数、提交、已合并 PR 与贡献者
@@ -174,98 +175,72 @@ function splitRow(line) {
   return cells;
 }
 
-/** 取某个标题下的第一张 Markdown 表格，单元格去掉强调标记。 */
-function tableAfter(markdown, headingRe) {
-  const lines = markdown.split('\n');
-  const start = lines.findIndex((l) => headingRe.test(l));
-  must(start >= 0, `README 里找不到标题 ${headingRe}`);
-  let i = start + 1;
-  while (i < lines.length && !lines[i].trim().startsWith('|')) {
-    must(!/^#{1,6}\s/.test(lines[i]), `README 标题 ${headingRe} 下没有表格`);
-    i++;
-  }
-  const rows = [];
-  for (; i < lines.length && lines[i].trim().startsWith('|'); i++) rows.push(splitRow(lines[i]));
-  must(rows.length >= 3, `README 标题 ${headingRe} 下的表格为空`);
-  const clean = (s) => stripMd(s).replace(/\s+/g, ' ').trim();
-  return {
-    title: stripMd(lines[start].replace(/^#+\s*/, '')),
-    headers: rows[0].map(clean),
-    rows: rows.slice(2).map((r) => r.map(clean)),
-  };
+/* ------------------------------------------------------------------ 性能报告 */
+
+// 图表读取同一份实验的第一张结果表，按英文表头定位列。保留报告中的精度和单位。
+function firstTable(body, file) {
+  const lines = body.match(/^\|.*(?:\n\|.*)+/m)?.[0].split('\n') || [];
+  must(lines.length >= 3, file + ' 缺少对比表');
+  const [headers, divider, ...rows] = lines.map((line) => splitRow(line).map(stripMd));
+  must(divider.length === headers.length && divider.every((cell) => /^:?-+:?$/.test(cell)), file + ' 表格分隔行无效');
+  must(rows.every((row) => row.length === headers.length), file + ' 表格列数不一致');
+  return { headers, rows };
 }
 
-/* ------------------------------------------------------------------ 性能 */
-
-const num = (s) => {
-  const m = String(s).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
-  return m ? Number(m[0]) : null;
-};
-
-/**
- * 读取 README 的两张性能表。原表格原样保留给性能页；首页用到的数字按列名定位，
- * 列名或行名对不上时构建失败，避免首页悄悄显示错位的数据。
- */
-export function loadBenchmarks(readme) {
-  const startup = tableAfter(readme, /^###\s+Layer 1\b/);
-  const latency = tableAfter(readme, /^###\s+Layer 2\b/);
-  const col = (re) => {
-    const i = startup.headers.findIndex((h) => re.test(h));
-    must(i >= 0, `性能表缺少列 ${re}`);
-    return i;
-  };
-  const c = {
-    shown: col(/window shown/i),
-    idle: col(/startup to idle/i),
-    steady: col(/steady memory/i),
-    peak: col(/peak memory/i),
-    cpu: col(/idle cpu/i),
-    cpuTime: col(/cumulative cpu/i),
-    procs: col(/processes/i),
-  };
-  const editors = startup.rows.map((r) => {
-    const [, name, version] = r[0].match(/^(.*?)\s+([\d.]+)$/) || [null, r[0], ''];
-    return {
-      name,
-      version,
-      label: r[0],
-      shown: num(r[c.shown]),
-      idle: num(r[c.idle]),
-      steady: num(r[c.steady]),
-      peak: num(r[c.peak]),
-      cpu: num(r[c.cpu]),
-      cpuTime: num(r[c.cpuTime]),
-      procs: r[c.procs],
-    };
+function comparison(chart, articles, file) {
+  must(chart.zh && chart.en && Array.isArray(chart.columns) && chart.columns.length, file + ' 缺少图表说明或指标');
+  const en = firstTable(articles.en.body, file);
+  const zh = firstTable(articles.zh.body, file);
+  must(en.headers.length === zh.headers.length && en.rows.length === zh.rows.length, file + ' 中英文对比表行数不一致');
+  const metrics = chart.columns.map((column) => {
+    const index = en.headers.indexOf(column);
+    must(index > 0 && zh.headers[index], file + ' 缺少指标 ' + column);
+    const unit = en.rows[0][index].split(' ')[1];
+    const rows = en.rows.map((row, i) => {
+      const cell = row[index];
+      const match = cell.match(/^(\d+(?:\.\d+)?)(?: (s|ms|MB|MiB))?$/);
+      must(match && match[2] === unit && zh.rows[i][index] === cell && zh.rows[i][0] === row[0], file + ' 中英文对比表数据不匹配或格式异常 ' + row[0] + ' / ' + column);
+      return { label: row[0], name: row[0].split(/\s+\d+\./)[0], value: Number(match[1]), cell };
+    });
+    return { title: { en: column, zh: zh.headers[index] }, rows };
   });
-  const lithe = editors.find((e) => e.name === 'Lithe');
-  must(lithe, '性能表里没有 Lithe 这一行');
+  return { caption: { zh: chart.zh, en: chart.en }, metrics };
+}
 
-  const li = latency.headers.findIndex((h) => h === 'Lithe');
-  must(li > 0, '交互延迟表缺少 Lithe 列');
-  const metric = (re) => {
-    const row = latency.rows.find((r) => re.test(r[0]));
-    must(row, `交互延迟表缺少 ${re} 这一行`);
-    const others = latency.headers
-      .map((h, i) => ({ name: h, value: row[i] }))
-      .filter((x, i) => i > 0 && i !== li);
-    return { label: row[0], lithe: row[li], others };
-  };
-  // “首次响应 / 画面稳定”取后一个数，“输入 / 退格”取前一个数。
-  const pick = (cell, which) => num(String(cell).split('/')[which]);
-  const definition = metric(/^Go to Definition/i);
-  const typing = metric(/^Typing/i);
-  const highlight = {
-    definition: {
-      lithe: pick(definition.lithe, 1),
-      others: definition.others.map((o) => ({ name: o.name, value: pick(o.value, 1) })),
-    },
-    typing: {
-      lithe: pick(typing.lithe, 0),
-      others: typing.others.map((o) => ({ name: o.name, value: pick(o.value, 0) })),
-    },
-  };
-  return { startup, latency, editors, lithe, highlight };
+export function loadBenchmarks(dir) {
+  const suffix = '.benchmark.json';
+  must(fs.existsSync(dir), '找不到实验报告目录 ' + dir + '，请重新导出主仓库 main 或用 --benchmarks 指定本地报告目录');
+  const files = fs.readdirSync(dir).filter((name) => name.endsWith(suffix));
+  must(files.length, dir + ' 缺少性能报告');
+  const samples = new Map();
+  const reports = files.map((file) => {
+    const id = file.slice(0, -suffix.length);
+    const { version, project, date = '', files: sources, chart } = readJSON(path.join(dir, file));
+    must(/^[a-z0-9][a-z0-9.-]*$/.test(id) && /^\d+\.\d+\.\d+$/.test(version) && project, file + ' 缺少有效的实验标识、版本或项目');
+    must(!date || /^\d{4}-\d{2}-\d{2}$/.test(date), file + ' 日期应为 YYYY-MM-DD');
+    const articles = {};
+    for (const lang of ['zh', 'en']) {
+      const names = sources?.[lang];
+      must(Array.isArray(names) && names.length, file + ' 缺少 ' + lang + ' 报告');
+      const text = names.map((name) => {
+        must(/^[\w.-]+\.md$/.test(name), file + ' 报告文件名无效');
+        return fs.readFileSync(path.join(dir, name), 'utf8').trim();
+      }).join('\n\n');
+      const heading = text.match(/^# (.+)\n/);
+      must(heading && /^#{2,3} /m.test(text), file + ' 缺少文章标题或章节');
+      const body = text.slice(heading[0].length).trim();
+      for (const [, name] of body.matchAll(/\]\(([\w.-]+\.json)\)/g)) {
+        if (samples.has(name)) continue;
+        const bytes = fs.readFileSync(path.join(dir, name));
+        JSON.parse(bytes.toString());
+        samples.set(name, bytes);
+      }
+      articles[lang] = { title: heading[1], body, file: names[0] };
+    }
+    return { id, version, project, date, articles, chart: chart && comparison(chart, articles, file) };
+  });
+  reports.sort((a, b) => b.date.localeCompare(a.date) || compareVersions(b.version, a.version) || a.id.localeCompare(b.id));
+  return { reports, samples };
 }
 
 /* ------------------------------------------------------------------ 发布说明 */
@@ -1014,18 +989,17 @@ export function loadPluginAPI(coreDir) {
 
 /* ------------------------------------------------------------------ 汇总 */
 
-export async function loadAll({ root, litheDir, matrixDir, storeDir, coreDir, cache }) {
+export async function loadAll({ root, litheDir, matrixDir, benchmarkDir, storeDir, coreDir, cache }) {
   const config = readJSON(path.join(root, 'site.config.json'));
   const source = readJSON(path.join(litheDir, '.source.json'));
   const storeSource = readJSON(path.join(storeDir, '.source.json'));
   must(source.tag, '.sources/lithe/.source.json 缺少 tag');
   const gh = createGitHub({ cacheDir: cache ? path.join(root, '.cache/github') : null });
 
-  const readme = fs.readFileSync(path.join(litheDir, 'README.md'), 'utf8');
+  const benchmarks = loadBenchmarks(benchmarkDir || path.join(matrixDir, 'docs/benchmarks'));
   const ghReleases = await gh.paginate(`/repos/${config.repos.lithe}/releases`);
   const releases = loadReleases(litheDir, ghReleases);
   const downloads = loadDownloads(source.tag, ghReleases);
-  const benchmarks = loadBenchmarks(readme);
   const matrix = loadMatrix(matrixDir);
   const pluginAPI = loadPluginAPI(coreDir);
   const store = await loadStore(storeDir, gh);

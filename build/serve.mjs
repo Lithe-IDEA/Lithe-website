@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 本地预览 dist/：node build/serve.mjs [--port 4173] [--dir dist]
-// 和 GitHub Pages 一样，目录地址返回 index.html，找不到的地址返回 404.html。
+// 预览 Cloudflare Pages 的静态重定向、目录首页和 404 页。
 
 import http from 'node:http';
 import fs from 'node:fs';
@@ -15,6 +15,15 @@ const arg = (name, fallback) => {
 };
 const port = Number(arg('--port', 4173));
 const dir = path.resolve(ROOT, arg('--dir', 'dist'));
+
+const rules = path.join(dir, '_redirects');
+const redirects = new Map();
+if (fs.existsSync(rules)) {
+  for (const line of fs.readFileSync(rules, 'utf8').split('\n')) {
+    const [from, to, status] = line.trim().split(/\s+/);
+    if (status === '301') redirects.set(from, to);
+  }
+}
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -44,6 +53,10 @@ http
       p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     } catch {
       res.writeHead(400).end();
+      return;
+    }
+    if (redirects.has(p)) {
+      res.writeHead(301, { location: redirects.get(p) }).end();
       return;
     }
     const file = path.join(dir, p);

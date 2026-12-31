@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 把构建需要的数据导出到 .sources/，和 CI 检出的内容一致：
 #   .sources/lithe   主仓库最新稳定版标签（只取官网用到的目录）
-#   .sources/matrix  主仓库 origin/main 上的功能矩阵：矩阵是工程盘点记录，PR 合入就生效，不等发版
+#   .sources/matrix  主仓库 origin/main 上的功能矩阵和性能报告，PR 合入就生效
 #   .sources/store   Lithe Store 的 origin/main
 #   .sources/core    这个标签固定的 Rust Core 提交上的插件 API 总表（经 GitHub API 读取，不克隆 Core）
 # 用法：scripts/export-local-sources.sh [主仓库检出] [Store 检出] [标签] [读矩阵的主仓库检出]
@@ -13,7 +13,6 @@ set -euo pipefail
 # 只导出官网读取的路径。docs/assets 里的截图是测试遗留，官网不用；
 # 官网自己的截图放在本仓库 static/screenshots/。
 lithe_paths=(
-  README.md
   docs/releases
   desktop/assets/icon.png
   scripts/desktop/build-desktop-core.sh
@@ -26,9 +25,10 @@ core_paths=(
   shared/plugins/reference/api-catalog.md
 )
 
-# 功能矩阵读 main，不读标签。
+# 性能实验通常在稳定版发布后完成，和功能矩阵一起读 main。
 matrix_paths=(
   shared/platform-feature-matrix
+  docs/benchmarks
 )
 
 if [[ "${1:-}" == "--paths" ]]; then
@@ -73,7 +73,7 @@ git -C "$store_repo" archive origin/main | tar -x -C "$root/.sources/store"
 
 core_rev="$(sed -n 's/^PINNED_CORE_REVISION="\([0-9a-f]\{40\}\)"$/\1/p' "$root/.sources/lithe/scripts/desktop/build-desktop-core.sh")"
 if [[ -z "$core_rev" ]]; then
-  echo "$tag 的 scripts/desktop/build-desktop-core.sh 里找不到 PINNED_CORE_REVISION" >&2
+  echo "${tag} 的 scripts/desktop/build-desktop-core.sh 里找不到 PINNED_CORE_REVISION" >&2
   exit 1
 fi
 for file in "${core_paths[@]}"; do
@@ -85,4 +85,4 @@ printf '{"tag":"%s","commit":"%s"}\n' "$tag" "$(git -C "$lithe_repo" rev-list -n
 printf '{"ref":"main","commit":"%s","date":"%s"}\n' "$(git -C "$matrix_repo" rev-parse origin/main)" "$(git -C "$matrix_repo" log -1 --format=%cs origin/main)" > "$root/.sources/matrix/.source.json"
 printf '{"commit":"%s"}\n' "$(git -C "$store_repo" rev-parse origin/main)" > "$root/.sources/store/.source.json"
 printf '{"commit":"%s"}\n' "$core_rev" > "$root/.sources/core/.source.json"
-echo "已导出 $tag、功能矩阵 main $(git -C "$matrix_repo" rev-parse --short origin/main)、Store $(git -C "$store_repo" rev-parse --short origin/main) 和 Core ${core_rev:0:9} 到 .sources/"
+echo "已导出 ${tag}、性能报告与功能矩阵 main $(git -C "$matrix_repo" rev-parse --short origin/main)、Store $(git -C "$store_repo" rev-parse --short origin/main) 和 Core ${core_rev:0:9} 到 .sources/"

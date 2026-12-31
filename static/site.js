@@ -27,11 +27,10 @@
     }
   };
 
-  const site = readJSON('siteData') || { strings: {}, links: {}, gc: {} };
+  const site = readJSON('siteData') || { strings: {}, links: {} };
   const S = site.strings || {};
   const ROOT = document.documentElement.dataset.root || './';
   const rootURL = new URL(ROOT, location.href);
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   function platform() {
     const p = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
@@ -169,16 +168,6 @@
     window.addEventListener('scroll', () => owner && hide(owner), { passive: true });
   }
 
-  /* ---------- 展开/收起 ---------- */
-  document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-toggle]');
-    if (!t) return;
-    const target = document.getElementById(t.dataset.toggle);
-    if (!target) return;
-    target.hidden = !target.hidden;
-    t.setAttribute('aria-expanded', target.hidden ? 'false' : 'true');
-  });
-
   /* ---------- 窄屏菜单 ---------- */
   const menuBtn = $('.menu-btn');
   const navLinks = $('#navLinks');
@@ -251,10 +240,10 @@
     const input = $('#palIn');
     const list = $('#palList');
     const tabs = $$('.pal-tabs [data-tab]', palBack);
-    const KIND = { doc: S.palDocs, plugin: S.palPlugins, act: S.palActions };
+    const KIND = { doc: S.palDocs, performance: S.navPerformance, plugin: S.palPlugins, act: S.palActions };
     const actions = [
       { k: 'act', t: S.actDownload, u: site.links.download, w: 'download install brew 下载 安装' },
-      { k: 'act', t: S.actRace, u: site.links.race, w: 'race startup performance benchmark 启动 性能 竞速' },
+      { k: 'act', t: S.actPerformance, u: site.links.performance, w: 'startup performance benchmark 启动 性能 测试' },
       { k: 'act', t: S.actScan, u: site.links.scan, w: 'recommend scan project plugin 推荐 扫描 项目 插件' },
       { k: 'act', t: S.actMatrix, u: site.links.matrix, w: 'matrix feature platform windows macos linux 功能 矩阵 平台' },
       { k: 'act', t: S.actFeedback, u: site.links.feedback, w: 'issue bug feedback github 反馈 问题', ext: true },
@@ -300,10 +289,10 @@
     function render() {
       const q = input.value.trim();
       const words = searchTerms(q);
-      // 程序员彩蛋：输入 gc 或 System.gc()，告诉你没什么可回收的。
+      // 程序员彩蛋：输入 gc 或 System.gc()。
       if (/^(system\.)?gc(\(\))?;?$/i.test(q)) {
         items = [];
-        list.innerHTML = `<div class="pal-msg">${esc(fmt(S.palGc, site.gc || {}))}</div>`;
+        list.innerHTML = `<div class="pal-msg">${esc(S.palGc)}</div>`;
         return;
       }
       const pool = (index || []).concat(actions).filter((x) => tab === 'all' || x.k === tab);
@@ -499,57 +488,46 @@
     }
   }
 
-  /* ---------- 首页：冷启动竞速，按真实时长播放 ---------- */
-  const race = $('#race');
-  if (race) {
-    const max = Number(race.dataset.max) || 10;
-    const clock = $('#clock');
-    const lanes = $$('#lanes .lane').map((el) => ({
-      el,
-      shown: Number(el.dataset.shown),
-      idle: Number(el.dataset.idle),
-      bar: $('.bar', el),
-      mark: $('.win-mark', el),
-      t: $('.t', el),
-    }));
-    const end = Math.max(...lanes.map((l) => l.idle));
-    let frame = 0;
-    const draw = (elapsed) => {
-      for (const l of lanes) {
-        const done = elapsed >= l.idle;
-        l.bar.style.width = `${(Math.min(elapsed, l.idle, max) / max) * 100}%`;
-        l.mark.style.opacity = elapsed >= l.shown ? '1' : '0';
-        l.t.textContent = `${(done ? l.idle : elapsed).toFixed(2)}s`;
-        l.el.classList.toggle('done', done);
+  /* ---------- 首页和性能页共用按实验分组的指标 ---------- */
+  for (const chart of $$('.comparison')) {
+    const select = $('select', chart);
+    const bars = $$('[data-measure]', chart);
+    select.hidden = false;
+    select.addEventListener('change', () => {
+      for (const panel of bars) panel.hidden = panel.dataset.measure !== select.value;
+    });
+  }
+
+  // 无脚本时所有文章顺次可读。切换语言、浏览器前进后退和搜索结果都定位到同一篇实验。
+  const reports = $$('.experiment');
+  if (reports.length) {
+    function safeFragment(hash) {
+      try {
+        return decodeURIComponent(hash);
+      } catch {
+        return hash;
       }
-      if (clock) clock.textContent = `${Math.min(elapsed, end).toFixed(2)}s`;
-    };
-    const run = () => {
-      cancelAnimationFrame(frame);
-      const start = performance.now();
-      const tick = (now) => {
-        const elapsed = (now - start) / 1000;
-        draw(elapsed);
-        if (elapsed < end) frame = requestAnimationFrame(tick);
-      };
-      draw(0);
-      frame = requestAnimationFrame(tick);
-    };
-    // 系统要求减少动画时不播放，直接停在终点（页面本来就是终点状态）。
-    if (lanes.length && !reducedMotion && 'IntersectionObserver' in window) {
-      draw(0);
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            io.disconnect();
-            run();
-          }
-        },
-        { threshold: 0.4 },
-      );
-      io.observe(race);
     }
-    $('#replay')?.addEventListener('click', run);
+    function showReport() {
+      // defer 脚本执行时浏览器可能尚未设置 :target。按片段直接匹配文章或章节。
+      const hash = location.hash.slice(1);
+      const target = document.getElementById(safeFragment(hash));
+      const current = target?.closest('.experiment') || (hash === 'reports' && reports.find((r) => !r.hidden)) || reports[0];
+      const reveal = current.hidden;
+      for (const report of reports) report.hidden = report !== current;
+      for (const toc of $$('[data-report-toc]')) toc.hidden = toc.dataset.reportToc !== current.id;
+      for (const link of $$('[data-report-link]')) {
+        if (link.dataset.reportLink === current.id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+      for (const link of $$('[data-lang-switch], .lang-banner a')) link.hash = current.id;
+      if (reveal && target) {
+        target.scrollIntoView();
+        current.focus({ preventScroll: true });
+      }
+    }
+    showReport();
+    window.addEventListener('hashchange', showReport);
   }
 
   /* ---------- 首页：AI 步骤与功能导览 ---------- */
