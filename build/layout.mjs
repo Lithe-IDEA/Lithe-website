@@ -30,6 +30,7 @@ export function makeContext({ lang, target, data, file, absoluteRoot = false }) 
   return {
     lang,
     target,
+    otherTarget: target === '404.html' ? '' : target,
     data,
     root,
     /** 同语言的站内链接。 */
@@ -72,7 +73,14 @@ function nav(ctx, active) {
     <div class="nav-right">
       <button class="kbd-hint" type="button" data-palette aria-label="${esc(ui(lang, 'search'))}">${ui(lang, 'search')} <kbd data-mod>⌘</kbd><kbd>K</kbd></button>
       <a class="pill stars" href="${repo}" target="_blank" rel="noopener" aria-label="${esc(ui(lang, 'stars'))}">${icon('github')}<b>${formatNumber(lang, data.community.repos[0].stars)}</b></a>
-      <a class="lang-link" href="${ctx.url(ctx.target, other)}" hreflang="${HTML_LANG[other]}" lang="${HTML_LANG[other]}" data-lang-switch="${other}">${ui(lang, 'langSwitch')}</a>
+      <label class="theme-picker" hidden title="${ui(lang, 'theme')}">
+        <select id="theme" aria-label="${ui(lang, 'theme')}">
+          <option value="system">${ui(lang, 'themeSystem')}</option>
+          <option value="light">${ui(lang, 'themeLight')}</option>
+          <option value="dark">${ui(lang, 'themeDark')}</option>
+        </select>
+      </label>
+      <a class="lang-link" href="${ctx.url(ctx.otherTarget, other)}" hreflang="${HTML_LANG[other]}" lang="${HTML_LANG[other]}" data-lang-switch="${other}">${ui(lang, 'langSwitch')}</a>
       <a class="btn btn-primary btn-sm nav-dl" href="${ctx.url('')}#download">${ui(lang, 'download')}</a>
       <button class="menu-btn" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="${esc(ui(lang, 'menu'))}"><span></span><span></span></button>
     </div>
@@ -163,7 +171,7 @@ function clientStrings(ctx) {
       matrix: ctx.url('docs/matrix/'),
       feedback: data.config.links.issues,
       search: `${ctx.root}search-${lang}.json`,
-      other: ctx.url(ctx.target, other),
+      other: ctx.url(ctx.otherTarget, other),
     },
   };
 }
@@ -184,8 +192,17 @@ export function renderPage(ctx, { title, description, body, active, bodyClass = 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0a0e16">
+<script>
+  // Apply the saved choice before the stylesheet paints the page.
+  (() => {
+    let theme;
+    try { theme = localStorage.getItem('lithe.theme'); } catch {}
+    const root = document.documentElement;
+    if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+  })();
+</script>
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
 ${alt}
 <meta property="og:type" content="website">

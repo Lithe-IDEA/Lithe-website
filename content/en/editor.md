@@ -48,17 +48,17 @@ Choose **Back** or **Forward** in the **Go To** menu to return to the previous o
 
 ## Adjust indent guides and rainbow colors
 
-1. Open **Settings → Appearance & Behavior → Editor**.
+1. Open **Settings → Editor**.
 2. Under **Editor display**, turn on **Indent guides**.
 3. To color by nesting depth, also turn on **Rainbow brackets**, **Rainbow variables**, or **Rainbow guides**.
 
 The same card controls **Show line numbers**, **Show whitespace**, **Show inlay hints**, **Auto completion**, **Caret style**, **Blink caret**, and **Auto-save delay (ms)**. Changes apply to open editors immediately.
 
-Change fonts in **Settings → Appearance & Behavior → Fonts**. You can set the font and size for the editor and the terminal separately.
+Choose your editor font and size in **Settings → Editor → Fonts**. To change the [terminal font](/docs/terminal/), open **Settings → Tools → Terminal**.
 
 ## Set the tab layout
 
-1. Open **Settings → Appearance & Behavior → Editor**.
+1. Open **Settings → Editor**.
 2. Find **Editor Tabs**.
 3. Under **Show tabs in:** choose where tabs appear. Then choose **Multiple rows**, or choose **One row, if tabs don't fit:** and use **Squeeze tabs** or **Scroll tab panel**.
 
@@ -79,7 +79,7 @@ UTF-8 with a BOM, UTF-16, GBK, and other encodings are detected and reopened aut
 
 When a file is highlighted as the wrong language, map it to another one.
 
-1. Open **Settings → Appearance & Behavior → File Type Mappings**.
+1. Open **Settings → Editor → File Type Mappings**.
 2. Add a rule under **Global** or **Current Project**.
 3. In the pattern field, enter a file name, a wildcard such as `*.lock`, or a relative path, then choose a **Language**.
 
@@ -93,7 +93,7 @@ For languages with documentation comments, Lithe can render the comment as forma
 2. Choose **Render Documentation Comment** for one comment, or **Render All Doc Comments** for the whole file.
 3. To edit the source again, choose **Edit Documentation Comment** or **Show Source for All Doc Comments**.
 
-Turn on **Render documentation comments** under **Settings → Appearance & Behavior → Editor** to show rendered comments instead of their source. Use **Auto-render documentation comments in read-only files** to control read-only files separately.
+Turn on **Render documentation comments** under **Settings → Editor** to show rendered comments. Use **Auto-render documentation comments in read-only files** to control read-only files separately.
 
 ## Use scratch files
 

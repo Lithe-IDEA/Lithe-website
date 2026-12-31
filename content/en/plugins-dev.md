@@ -3,9 +3,14 @@ title: Build a plugin
 description: Start from an example plugin, install a plugin locally, troubleshoot it, and prepare a release.
 ---
 
-A Lithe plugin is a directory. `plugin.json` declares what the plugin provides, and the other files are resources such as language servers, scripts and icons. Lithe starts plugin code as an external process; it does not load that code into its own process, so one package does not need to be rebuilt for every Lithe version.
+A Lithe plugin is a directory. `plugin.json` declares what the plugin provides, and the other files are resources such as language servers, scripts and icons. Start with declarations for language services, build systems, debug adapters, or project templates. Add a backend in its own process when requests need custom logic.
 
-Plugins can add language services, build systems, debug adapters, version control, project generators, agents and interface features. The workflow below gets a minimal plugin through installation first, then adds a backend and a release.
+## Choose how to provide UI and work with other plugins
+
+- For text and standard controls, start with [Declarative plugins](/docs/plugins-declarative/). For custom tool windows, editor tabs, and standalone windows, see [Native View and process views](/docs/plugins-native-view/). Build and verify native libraries for each target platform.
+- Add an action to the commit area with [`ui.commitActions`](https://github.com/Lithe-IDEA/Lithe-core-rust/blob/main/shared/plugins/contract/v1/README.md#staged-changes-and-commit-actions). Lithe Agent Manager uses a staged diff to draft a commit message.
+- Use [cross-plugin calls with `pluginFunctions`](https://github.com/Lithe-IDEA/Lithe-core-rust/blob/main/shared/plugins/contract/v1/README.md#cross-plugin-calls) for individual queries. The dependency browser asks language plugins for the project inventory this way.
+- For sustained communication, declare extension points and dependencies with [`pluginExtensions`](https://github.com/Lithe-IDEA/Lithe-core-rust/blob/main/shared/plugins/contract/v1/README.md#extension-points), then open a [two-way channel](https://github.com/Lithe-IDEA/Lithe-core-rust/blob/main/shared/plugins/contract/v1/README.md#plugin-channels) between backends. Agent plugins use this to connect to Lithe Agent Manager.
 
 ## Before you start
 
@@ -69,7 +74,7 @@ This path exercises index parsing, download, verification and installation revie
 
 ## Troubleshoot
 
-Plugins run in separate processes, so start with the logs:
+Check the logs for failures during backend startup, native library loading, or request handling.
 
 1. Choose **Logs and Diagnostics…** from the gear menu at the top right of the window, or press <kbd>⌘⇧L</kbd>.
 2. Filter by plugin or channel to find where startup or a request failed.

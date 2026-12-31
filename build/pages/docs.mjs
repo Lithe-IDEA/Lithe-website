@@ -14,7 +14,11 @@ export function loadDocs(root, { allowMissing }) {
   const tree = JSON.parse(fs.readFileSync(path.join(root, 'content/docs.json'), 'utf8'));
   const groups = tree.groups.map((g) => ({
     title: g.title,
-    pages: g.pages.map((p) => (typeof p === 'string' ? { id: p } : p)),
+    // Keep one reading order for the sidebar, pagination, search and Markdown exports.
+    pages: g.pages.flatMap((p) => {
+      if (typeof p === 'string') return { id: p };
+      return [p, ...(p.children || []).map((child) => ({ ...child, parent: p }))];
+    }),
   }));
   const pages = [];
   const missing = [];
@@ -24,7 +28,7 @@ export function loadDocs(root, { allowMissing }) {
       if (p.href) continue; // 指向站内其他页面（例如发布说明）的目录项
       if (seen.has(p.id)) throw new BuildError(`content/docs.json 里 ${p.id} 出现了两次`);
       seen.add(p.id);
-      const entry = { id: p.id, group: g, title: {}, description: {}, source: {}, file: {}, updated: {}, missing: {} };
+      const entry = { id: p.id, group: g, parent: p.parent, title: {}, description: {}, source: {}, file: {}, updated: {}, missing: {} };
       for (const lang of LANGS) {
         const rel = `content/${lang}/${p.id}.md`;
         const file = path.join(root, rel);
@@ -134,16 +138,19 @@ function headingsOf(html) {
 
 export function sidebar(ctx, docs, current) {
   const { lang } = ctx;
-  return `<nav class="dside" aria-label="${esc(ui(lang, 'navDocs'))}">
-  <label class="search side-search"><span class="dim" aria-hidden="true">⌕</span><input type="search" id="docFilter" placeholder="${esc(tr(lang, { zh: '筛选文档', en: 'Filter docs' }))}" aria-label="${esc(tr(lang, { zh: '筛选文档', en: 'Filter docs' }))}"></label>
+  const filter = tr(lang, { zh: '筛选文档', en: 'Filter docs' });
+  return `<button type="button" class="doc-menu" aria-expanded="false" aria-controls="docSidebar" hidden>${tr(lang, { zh: '文档目录', en: 'Browse docs' })}</button>
+<nav class="dside" id="docSidebar" aria-label="${esc(ui(lang, 'navDocs'))}">
+  <div class="side-search"><label class="search"><span class="dim" aria-hidden="true">⌕</span><input type="search" id="docFilter" placeholder="${esc(filter)}" aria-label="${esc(filter)}"></label></div>
   ${docs.groups
     .map(
       (g) => `<div class="grp-wrap"><div class="grp">${esc(tr(lang, g.title))}</div>${g.pages
         .map((p) => {
           if (p.href) return `<a href="${ctx.url(p.href)}">${esc(tr(lang, p.title))}</a>`;
           const page = docs.pages.find((x) => x.id === p.id);
+          const parent = p.parent ? ` data-parent="${esc(p.parent.titleText[lang])}"` : '';
           const on = p.id === current;
-          return `<a href="${ctx.url(`docs/${p.id}/`)}"${on ? ' class="on" aria-current="page"' : ''}>${esc(page.title[lang])}${page.missing[lang] ? `<span class="dim small" title="${esc(ui(lang, 'writing'))}">…</span>` : ''}</a>`;
+          return `<a href="${ctx.url(`docs/${p.id}/`)}"${parent}${on ? ' class="on" aria-current="page"' : ''}>${esc(page.title[lang])}${page.missing[lang] ? `<span class="dim small" title="${esc(ui(lang, 'writing'))}">…</span>` : ''}</a>`;
         })
         .join('')}</div>`,
     )
@@ -161,6 +168,7 @@ export function renderDoc(ctx, docs, page) {
   const body = missing ? null : renderDocBody(ctx, page);
   const toc = body ? body.headings.filter((h) => h.level === 2 || h.level === 3) : [];
   const updated = page.updated[lang];
+  const parent = page.parent ? `<span>/</span><a href="${ctx.url(`docs/${page.parent.id}/`)}">${esc(page.parent.titleText[lang])}</a>` : '';
   const editURL = `https://github.com/${data.config.repos.website}/edit/main/content/${lang}/${page.id}.md`;
 
   const article = missing
@@ -170,7 +178,7 @@ export function renderDoc(ctx, docs, page) {
   const html = `<div class="docs">
 ${sidebar(ctx, docs, page.id)}
 <article class="dmain">
-  <nav class="crumbs" aria-label="${esc(tr(lang, { zh: '位置', en: 'Breadcrumb' }))}"><a href="${ctx.url('docs/install/')}">${ui(lang, 'navDocs')}</a><span>/</span><span>${esc(tr(lang, page.group.title))}</span></nav>
+  <nav class="crumbs" aria-label="${esc(tr(lang, { zh: '位置', en: 'Breadcrumb' }))}"><a href="${ctx.url('docs/install/')}">${ui(lang, 'navDocs')}</a><span>/</span><span>${esc(tr(lang, page.group.title))}</span>${parent}</nav>
   <h1>${esc(page.title[lang])}</h1>
   ${page.description[lang] ? `<p class="lead">${esc(page.description[lang])}</p>` : ''}
   ${article}
@@ -198,7 +206,7 @@ ${sidebar(ctx, docs, page.id)}
     },
     md: body?.md || null,
     // Keep late sections of long tutorials discoverable in the search palette.
-    searchText: body ? [tr(lang, page.group.title), ...toc.map((h) => h.text), stripTags(body.html).slice(0, 1200)].join(' ') : '',
+    searchText: body ? [tr(lang, page.group.title), page.parent?.titleText[lang], ...toc.map((h) => h.text), stripTags(body.html).slice(0, 1200)].join(' ') : '',
   };
 }
 

@@ -68,11 +68,24 @@ When you update a plugin from the same marketplace and the new version declares 
 > [!WARNING]
 > A permission review is not a code audit. Confirming installation only means you accept the plugin’s declared permissions and programs; install only from publishers you trust.
 
-## Understand the plugin process boundary
+## Allow native code to run
 
-Lithe starts and manages plugin background services, which run in separate processes. Language servers, build providers and debug adapters may also run in the plugin’s processes or in a toolchain.
+Plugin backends run in their own processes. A plugin with **Native UI** also loads a shared library. Lithe verifies the library and its packaged dependencies and checks native code consent separately at load time.
 
-A separate process keeps a plugin backend apart from the interface process, but it is not a complete permission sandbox. Plugins can still use Lithe’s capabilities through the permissions they declare, so source judgment and permission review remain necessary before installation.
+> [!WARNING]
+> Native code has the same privileges as Lithe, including access to read and modify files. A [separate process](/docs/plugins-manage/) isolates crashes while retaining that file access.
+
+When **Allow native code to run?** appears, check the plugin and its source before choosing a scope.
+
+| Option | Scope |
+|---|---|
+| **Run once** | Only this instance. |
+| **Trust this session** | This view until you quit Lithe. |
+| **Always allow** | All native views in this exact package, including after a restart. An update or a code change prompts you again. |
+
+To undo **Always allow**, select the plugin in **Settings → Plugins → Installed**. Open **Permissions & Programs → Native code** and click **Revoke**. Lithe asks again the next time the plugin shows a native view.
+
+Verified preinstalled modules get native access on first installation. They keep it across restarts, disabling, and verified updates. Removing a module revokes that access, so restoring the bundled copy requires fresh consent.
 
 ## Troubleshooting
 

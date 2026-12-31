@@ -22,17 +22,18 @@ Settings opens on **General**. Groups and pages are on the left, and the current
 
 | Group | Pages |
 |---|---|
-| **Appearance & Behavior** | **General**, **Network**, **Editor**, **File Type Mappings**, **Directory Marks & Colors**, **Fonts**, **Keymap**, **Process Termination Policy** |
-| — | **Plugins** |
-| **Version Control** | **Git**, **GitHub** |
+| **Appearance & Behavior** | **General**, **Network**, **Directory Marks & Colors**, **Process Termination Policy** |
+| **Editor** | **File Type Mappings**, **Fonts** |
+| — | **Keymap**, **Plugins** |
+| **Version Control** | **Git** |
 | **Build, Execution, Deployment** | **Toolchains**, **Debuggers**, and plugin-provided build system and compiler pages |
 | **Languages & Frameworks** | Pages that plugins provide for languages and frameworks |
 | **Tools** | **Terminal**, **Search**, **Console**, **Trusted Locations**, **Remote Workspace** |
-| **AI** | **Generation**, **IDE Connection**, **Agents** |
+| **AI** | **Generation**, **IDE Connection** |
 | — | **About** |
 
 **Version Control**, **Build, Execution, Deployment**, and **Languages & Frameworks** also open directory pages that list the pages in the group. Every page under **Languages & Frameworks** comes from an installed plugin.
-**Plugins** and **About** are top-level pages, not groups.
+Open **Plugins → Installed → Lithe Agent Manager → Settings** for [session and CLI preferences](/docs/agent-manager/). To sign in to GitHub, use the account menu in the [GitHub tool window](/docs/github/).
 
 ## Search settings
 

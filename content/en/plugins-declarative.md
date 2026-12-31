@@ -3,12 +3,12 @@ title: Declarative plugins
 description: Which features a plugin provides with plugin.json alone, how Lithe carries out those declarations, and when you actually need a backend.
 ---
 
-Most of what a Lithe plugin does is declarative. In `plugin.json` the plugin describes, as data, what something is, where to find it and how to run it. Lithe validates the declarations, finds the programs, starts the processes, draws the interface and cleans up afterwards. The plugin doesn’t run code inside Lithe, and there are no `activate()` or `deactivate()` callbacks. Lithe never special-cases a plugin or tool by name: the official Java and Go plugins follow exactly the same rules as yours.
+Most of what a Lithe plugin does is declarative. In `plugin.json` the plugin describes, as data, what something is, where to find it and how to run it. Lithe validates the declarations, finds the programs, starts the processes, draws the interface and cleans up afterwards. These declarations need no `activate()` or `deactivate()` callbacks. Lithe never special-cases a plugin or tool by name: the official Java and Go plugins follow exactly the same rules as yours.
 
 This has a few direct benefits:
 
 - There is no backend process to maintain. A plugin package can be just `plugin.json` and a few resource files.
-- Before installing, Lithe can list every program the plugin will run, straight from the manifest. What users see in **Review plugin** is what the plugin actually does.
+- Before installation, **Review plugin** lists the programs and permissions the manifest declares.
 - The manifest is checked against the same rules at installation. A wrong field means the plugin doesn’t install, instead of failing halfway through a task.
 
 ## What you can declare
@@ -127,9 +127,11 @@ One plugin can choose differently for different features. The [Gradle plugin](ht
 
 ## The interface is a description too
 
-Plugins can’t draw Lithe’s interface directly. The simplest tool window shows a block of plain text, and a declaration is all it needs. For interaction such as buttons and tables, a backend function returns a description of the interface: controls such as rows, sections, inputs, buttons, tables and trees, plus vector shapes on a canvas. Lithe draws it with its own native controls and the current theme.
+In a declarative view, Lithe draws the interface for the plugin. The simplest tool window shows a block of plain text, and a declaration is all it needs. For interaction such as buttons and tables, a backend function returns a description of the interface: controls such as rows, sections, inputs, buttons, tables and trees, plus vector shapes on a canvas. Lithe draws it with its own native controls and the current theme.
 
 The same description can go in a tool window or in a settings region on a settings page, though a settings region can’t hold a tree. The Settings window never embeds web pages; a plugin’s own web pages can only live in tool windows. A settings region with only search keywords needs no backend, and lets settings search find the plugin’s settings.
+
+To draw your own controls in a tool window, choose `nativeView` or `processView`. See [Native View and process views](/docs/plugins-native-view/) for examples.
 
 ## When you need a backend
 
@@ -141,7 +143,7 @@ Declarations cover the common cases with a fixed shape. Add a plugin process whe
 | A tool is installed somewhere without a fixed directory shape, such as the registry or a version manager’s database | A toolchain provider, `toolchainProviders` |
 | No command can print the build model directly | A build provider: set the `source` of `model` to `provider` |
 | Console text has to be converted before it points to a file | The link matcher’s `resolve` function |
-| Buttons on a settings page, settings regions, or an interactive tool window | Plugin functions |
+| Settings regions or interactive tool windows described dynamically by a backend | Plugin functions |
 | Supporting a version control system | A version control provider, `vcsProviders` |
 
 The way install directories are described is fixed: a root can only be the user’s home directory, an environment variable or an absolute path, and the only wildcard is a `*` within a single directory name. Installations of any other shape are answered by a toolchain provider.
@@ -150,7 +152,7 @@ For which SDK to use for a backend and how to test-install it, see [Build a plug
 
 ## New fields and older versions
 
-- The Marketplace doesn’t offer plugins that need a capability the current Lithe doesn’t support. For example, `executionProviders`, which declares running and testing on its own, isn’t supported yet; use a build system’s `run` and `test`, or run configuration types.
+- The Marketplace doesn’t offer plugins that need a capability the current Lithe doesn’t support. The desktop app supports `executionProviders` for running and testing and `keymapImportProviders` for importing keymaps.
 - Some fields were added within an existing capability version, and older Lithe versions reject manifests that use them. Before publishing, install the plugin from disk once on the current Lithe release.
 
 ## Detailed reference

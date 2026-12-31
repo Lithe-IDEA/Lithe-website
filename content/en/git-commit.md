@@ -21,7 +21,7 @@ The staged count above the commit area follows your selection, and the commit in
 
 ## Write a message and commit
 
-1. Type a message in the **Commit message** field.
+1. Type a **Commit message**, or [draft it with Lithe Agent Manager](/docs/ai-commit/) and review the result.
 2. Click **Commit**.
 
 Lithe commits the staged files and removes them from the change list.

@@ -110,7 +110,7 @@ export function renderHome(ctx) {
     },
     {
       t: L('提交、开 PR、合并', 'Commit, open a PR, merge'),
-      d: L('AI 生成提交信息和 PR 描述，在 GitHub 工具窗口里筛选、创建、合并 Pull Request。', 'AI drafts commit messages and PR descriptions. Filter, create and merge pull requests in the GitHub tool window.'),
+      d: L('用 Lithe Agent Manager 起草提交信息，在 GitHub 模块里创建 PR、对照差异、完成评审和合并。', 'Draft commit messages with Lithe Agent Manager. Use the GitHub module to open a PR, compare changes, review and merge.'),
       shot: 'github-pr.png',
       cap: L('GitHub 工具窗口：筛选、创建、合并 Pull Request。', 'GitHub tool window: filter, create and merge pull requests.'),
     },
@@ -121,11 +121,11 @@ export function renderHome(ctx) {
     <div>
       <div class="eyebrow">${L('Agent 写，你来审', 'Agents write, you review')}</div>
       <h2>${L('你已经在用的 Agent，<br>搬进一个看得清改动的 IDE。', 'The agents you already use,<br>in an IDE that shows every change.')}</h2>
-      <p class="lead" style="font-size:17px">${L('用你自己安装、自己登录的 CLI。对话、工具审批、计划、用量都在 Lithe 里，没有 Lithe 的中转服务器。', 'Use the CLIs you installed and signed in to yourself. Chat, tool approvals, plans and usage all live in Lithe, with no Lithe relay server in between.')}</p>
+      <p class="lead" style="font-size:17px">${L('预装的 Lithe Agent Manager 通过 Agent 插件连接你已登录的 CLI。在侧栏或编辑器标签里对话、审批工具调用、查看计划和用量。', 'The bundled Lithe Agent Manager connects to your CLI through an agent plugin. Chat, approve tools and track plans and usage in the sidebar or an editor tab.')}</p>
       <div class="steps" id="aiSteps">${aiSteps
         .map((s, i) => `<button type="button" class="step${i ? '' : ' on'}" data-i="${i}" aria-pressed="${i ? 'false' : 'true'}"><span class="n">${i + 1}</span><span><h3>${s.t}</h3><p>${s.d}</p></span></button>`)
         .join('')}</div>
-      <div class="agents">${agents.map((p) => `<a class="agent-chip" href="${ctx.url(pluginPath(p))}">${p.icon ? `<img src="${esc(p.icon)}" alt="">` : ''}${esc(p.name)}</a>`).join('')}</div>
+      <div class="agents"><a class="link-arrow" href="${ctx.url('docs/agent-manager/')}">${L('AI 使用指南 →', 'AI guide →')}</a>${agents.map((p) => `<a class="agent-chip" href="${ctx.url(pluginPath(p))}">${p.icon ? `<img src="${esc(p.icon)}" alt="">` : ''}${esc(p.name)}</a>`).join('')}</div>
     </div>
     <div>${aiSteps.map((s, i) => `<figure class="ai-shot" data-i="${i}"${i ? ' hidden' : ''}>${screenshot(ctx, s.shot, s.cap, pending)}<figcaption class="shot-cap">${s.cap}</figcaption></figure>`).join('')}</div>
   </div>
@@ -167,13 +167,13 @@ export function renderHome(ctx) {
       <div>
         <div class="eyebrow">Lithe Store</div>
         <h2>${L('本体只放核心，<br>其余随用随装。', 'A small core.<br>Everything else is a plugin.')}</h2>
-        <p class="lead">${L('语言支持、构建工具、调试器、AI Agent 都是插件。下载包都做 SHA-256 校验，安装前让你确认。', 'Language support, build tools, debuggers and AI agents are all plugins. Every download is checked against its SHA-256, and nothing installs without your confirmation.')}</p>
+        <p class="lead">${L('按需安装语言支持、构建工具、调试器和 Agent 插件。内置模块也可以单独管理，比如把 Motty 终端换成 Ghostty。', 'Install language support, build tools, debuggers and agents as plugins. You can also manage bundled modules individually or switch from Motty to Ghostty.')}</p>
       </div>
       <div class="btn-row"><a class="btn btn-ghost" href="${ctx.url('plugins/')}#scan">${L('按我的项目推荐', 'Recommend for my project')}</a><a class="btn btn-primary" href="${ctx.url('plugins/')}">${fmt(L('浏览全部 {n} 个插件', 'Browse all {n} plugins'), { n: data.store.plugins.length })}</a></div>
     </div>
     <div class="pgrid">${featured.map((p) => pluginCard(ctx, p)).join('')}</div>
     <div class="card dev-card">
-      <div style="flex:1;min-width:280px"><h3>${L('写一个插件', 'Write a plugin')}</h3><p class="muted" style="margin:0;font-size:14.5px">${L('用 Rust、Go、Node 或 Java 写后端。Lithe-IDEA 组织下的 lithe-plugin-* 仓库发 Release 后自动收录；组织外的插件提一个 PR 即可上架。', 'Write the backend in Rust, Go, Node or Java. lithe-plugin-* repositories in the Lithe-IDEA organization are listed automatically when they publish a release; anyone else opens a pull request to get listed.')}</p></div>
+      <div style="flex:1;min-width:min(280px,100%)"><h3>${L('写一个插件', 'Write a plugin')}</h3><p class="muted" style="margin:0;font-size:14.5px">${L('用 Rust、Go、Node.js 或 Java 写后端。用声明式控件搭建界面，或通过 Native View 绘制自己的工具窗口。', 'Build the backend in Rust, Go, Node.js or Java. Use declarative controls or draw your own tool window with Native View.')}</p></div>
       <a class="link-arrow" href="${ctx.url('docs/plugins-dev/')}">${L('插件开发文档 →', 'Plugin development →')}</a>
       <a class="link-arrow" href="${ctx.url('docs/plugins-publish/')}">${L('发布到 Store →', 'Publish to the Store →')}</a>
     </div>
@@ -244,7 +244,7 @@ export function renderHome(ctx) {
 
   /* ---------------- faq ---------------- */
   const faq = [
-    [L('Lithe 收费吗？', 'Is Lithe free?'), L('免费，Apache-2.0 开源。AI 功能用的是你自己安装和登录的 CLI，费用按你和模型厂商之间的约定。', 'Yes. Lithe is open source under Apache-2.0. AI features use the CLIs you install and sign in to yourself, so any cost is between you and the model provider.')],
+    [L('Lithe 收费吗？', 'Is Lithe free?'), L('免费，Apache-2.0 开源。Agent 对话和文本生成的费用按你与服务商的约定结算。', 'Yes. Lithe is open source under Apache-2.0. Your provider’s rates apply to agent conversations and text generation.')],
     [
       L('支持哪些系统？', 'Which systems are supported?'),
       fmt(L('macOS 13+（Apple Silicon 和 Intel）、Windows x64、Linux x64 / arm64。{platforms} 各自做到哪一步，在<a class="link-arrow" href="{href}">功能矩阵</a>里逐项公开。', 'macOS 13+ (Apple Silicon and Intel), Windows x64, and Linux x64 / arm64. How far {platforms} have each come is listed item by item in the <a class="link-arrow" href="{href}">feature matrix</a>.'), { href: ctx.url('docs/matrix/'), platforms: platformList(lang, data.matrix.platforms) }),

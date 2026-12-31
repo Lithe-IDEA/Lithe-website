@@ -3,15 +3,11 @@ title: AI management window
 description: See agent sessions, usage, the library, and provider settings in one window.
 ---
 
-The AI management window brings the agents your plugins add into one place: their CLI versions and models, recorded sessions, tokens and cost, reusable library items, and each CLI’s model providers. It is a separate window, and all project tabs share the same data.
+The AI management window in [Lithe Agent Manager](/docs/agent-manager/) brings together sessions, usage, library items, and model settings across project tabs.
 
 ## Open the AI management window
 
-Use any of these:
-
-1. Click **Settings…** in the title bar and choose **AI Management**.
-2. In the Agent window, click **More Actions** and choose **AI Management**.
-3. Press <kbd>⌘⇧A</kbd> to open **Find Action** and run **AI Management**.
+Choose **AI Management (Lithe Agent Manager)** in the settings menu at the top right or run the same command from the command palette. To start a conversation, choose **Agents (Lithe Agent Manager)**.
 
 ## Pages in the sidebar
 
@@ -22,7 +18,7 @@ The sidebar groups the pages into three sections:
 | Use | **Agents** | Each agent’s plugin, command, CLI version, models, and requests of the last 30 days; check for updates, update the CLI, install a missing CLI |
 | Use | **Sessions** | Session records grouped by folder, with search, details, resume, and export |
 | Use | **Library** | Instructions, MCP servers, skills, hooks, subagents, commands, rules, and environment variables, kept once and turned on per agent |
-| Models | **Providers** | The model, providers, and profiles each agent CLI uses, where they come from, and the last 30 days of requests to each provider |
+| Models | **Providers** | Reusable providers, endpoints, keys, and model lists |
 | Insights | **Usage** | Overview, requests, and sessions, with tokens, cost, and speed |
 
 ## Read a session and resume it
@@ -69,21 +65,16 @@ Cost comes from tokens and prices; requests without a price are marked separatel
 
 ## Check CLI versions and update
 
-1. Choose **Agents**.
-2. Each row shows the plugin, command, CLI version, and model. Click **Check for updates** to ask for the newest version; opening the page also checks in the background.
-3. When an update exists, click **Update CLI**, or **Update all (_N_)** when several do.
-4. A missing CLI shows **Install**. When Lithe cannot install it, install it yourself and click **Check for updates** again.
+Select an agent under **Agents** to see its plugin, CLI version, and model. Update and installation options depend on the [agent plugin](/docs/agent-plugins/). To change automatic checks, open **Settings → Plugins → Installed → Lithe Agent Manager → Settings**.
 
-Updates run each CLI’s own update command in the background, one after another. For an update that needs input, use **Update _agent_** under **More Actions** in the Agent window instead.
+## Add a model provider
 
-## Manage providers
+1. Choose **Providers → Custom provider**.
+2. Enter the service endpoint and key. Click **Fetch models** to retrieve the provider’s list or **Add model** to enter a model ID.
+3. Select the models you need and click **Test models** to check the connection. Fetching and testing both send requests to the provider.
+4. Save your configuration. You can choose a model for each agent separately under **Agents**.
 
-1. Choose **Providers**.
-2. Use **Search providers, addresses, models or agents** to narrow the list, or turn on **Hide accounts** to show only the first and last characters of each account.
-3. Expand an agent to see the model, providers, and profiles it uses and where each comes from.
-4. Save a change and Lithe writes it back into that CLI’s own configuration; **Restore Original** returns to the backup taken before the change.
-
-**Test connection** and **List models** make one request through the agent’s plugin, only when you click, and save nothing. Keys can be written but are never shown again.
+The provider can also generate commit messages and inline edits. For inline edits, [select a generation plugin](/docs/inline-edit/) in **Settings → AI → Generation**.
 
 ## Related
 

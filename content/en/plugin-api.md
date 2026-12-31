@@ -14,6 +14,8 @@ Open an API to see what it does today, what is still missing, and every method t
 
 The [plugin contract](https://github.com/Lithe-IDEA/Lithe-core-rust/blob/main/shared/plugins/contract/v1/README.md) defines every parameter, result, and error code. If this is your first plugin, start with [Build a plugin](/docs/plugins-dev/).
 
+For API-13 and API-19, see [Native View and process views](/docs/plugins-native-view/) for window and settings examples. The catalog below comes from the Core revision in the current stable desktop release.
+
 ## Statuses
 
 @@LITHE_BLOCK_plugin-api-statuses@@
